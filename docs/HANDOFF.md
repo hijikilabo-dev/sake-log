@@ -1,9 +1,9 @@
 # HANDOFF — 缶ログ・酒ログ
 更新：2026-12-13 JST（外観切り替えを最新版と統合）
 引渡し元：Claude Code／次の担当：未指定
-編集状態：版 2026-12-13-theme を claude/theme-merge で統合・確認済み。push・開発ブランチへの取り込み・gh-pages 公開は未実施（要確認）
+編集状態：版 2026-12-13-theme を統合・確認し、開発ブランチへ取り込み・push 済み。gh-pages への公開は未実施（要確認）
 作業ルート：.（ローカル保存先は導入一覧を参照）
-Gitブランチ：claude/theme-merge（外観切り替え d18e442 に origin/claude/canned-alcohol-app-review-jo7w7y cb2b006 を merge）
+Gitブランチ：claude/canned-alcohol-app-review-jo7w7y（claude/theme-merge から早送り。外観切り替え d18e442、merge 68773e9）
 HEAD：このコミット。公開中の gh-pages：eb2dca7（版 2026-12-13-name・辞書599件。旧 beer-catalog.js は残置）
 
 ## 現在の作業
@@ -15,7 +15,7 @@ HEAD：このコミット。公開中の gh-pages：eb2dca7（版 2026-12-13-nam
 - 商品辞書は `beer-catalog.json` と `kanlog-catalog.js`。1日・15日に `.github/workflows/update-catalog.yml` が収集し、開発ブランチと gh-pages へ反映（承認済み）。
 - iOS のアップロード済みビルドは1（審査は未申請。申請はユーザーの指示があるまでしない）。
 ## 次の具体的作業
-1. ユーザーに確認して、push → 開発ブランチへの取り込み → gh-pages へ公開。
+1. ユーザーに確認して gh-pages へ公開（origin の移転先は hijikilabo/sake-log。URL は未変更）。
 2. 実機で、アイコン切り替え、1時間後の通知（缶追加で付け替え、終了で取り消し）、カメラの読み取り、辞書の取得を確認。
 3. iOS版へ入れるときはビルド番号を上げて再アーカイブする。
 4. 12/15 の定期実行の結果を確認（Actions「Update barcode catalog」）。
