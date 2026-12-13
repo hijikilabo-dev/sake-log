@@ -52,35 +52,61 @@ html{scroll-padding-top:12px;scroll-padding-bottom:100px}
 .trendTicks{margin:4px 0 0 38px;min-height:18px}.trendTicks span{display:flex;justify-content:center;min-width:0;white-space:nowrap;font-size:10px;line-height:18px;color:var(--muted);font-variant-numeric:tabular-nums}
 .trendNote{margin:8px 0 0}.trendNote:empty{display:none}.trendEmpty{margin:24px 0;text-align:center}
 
-/* The appearance tokens apply to record cards, forms, navigation and analysis. */
+/* Appearance themes. Each one follows its app icon across every screen:
+   forest = deep green page with gold, linen = unbleached page with green and brown.
+   Forest is the default, so the tokens live on :root. */
 :root {
-  --field: #fffdf4;
-  --field-line: #adbcaa;
-  --tab-surface: #f8f4e8f7;
-  --chart-bar: #346d53;
-  --focus: #a46c18;
+  color-scheme: dark;
+  --cream: #004834; --white: #0a5540; --soft: #17654e; --line: #2d725a;
+  --ink: #f8f1dd; --muted: #bdd5c6; --green: #f0c468; --gold: #f0c468; --danger: #ffb9ad;
+  --hero-bg: #00372a; --hero-border: #b99c55; --hero-ink: #fcf4df; --hero-muted: #bdd5c6; --hero-line: #48806a; --hero-count: #f0c468; --hero-inset: #0a5540;
+  --action-bg: #f0c468; --action-ink: #00382a; --primary-bg: #f0c468; --primary-ink: #00382a;
+  --field: #003b2c; --field-line: #56917a;
+  --notice-bg: #454f24; --notice-line: #93873f; --notice-ink: #ffe9ac;
+  --error-bg: #5c302a; --tab-surface: #00372af7;
+  --chart-bar: #c2a45c; --chart-picked: #ffe39b; --focus: #ffe39b; --dot: #ff9d6b;
 }
 :root[data-theme="linen"] {
-  --green: #455f4d;
-  --gold: #e3c59a;
-  --cream: #f3f0e8;
-  --ink: #29392e;
-  --muted: #54665a;
-  --line: #d5ded3;
-  --white: #fdfbf5;
-  --soft: #e4ece2;
-  --field: #fffefa;
-  --field-line: #aab9a9;
-  --tab-surface: #f8f7eff7;
-  --chart-bar: #65816b;
-  --focus: #83561d;
+  color-scheme: light;
+  --cream: #f4f0ec; --white: #fbf9f4; --soft: #e6eee2; --line: #dbddce;
+  --ink: #24412e; --muted: #596d5e; --green: #356f49; --gold: #b87c38; --danger: #98392e;
+  --hero-bg: #fbf9f4; --hero-border: #488454; --hero-ink: #24412e; --hero-muted: #596d5e; --hero-line: #a8c1ab; --hero-count: #96601f; --hero-inset: #eef2e8;
+  --action-bg: #3f7a4d; --action-ink: #fdfbf6; --primary-bg: #3f7a4d; --primary-ink: #fdfbf6;
+  --field: #fffdf8; --field-line: #b6c5b2;
+  --notice-bg: #f6e8d3; --notice-line: #e1c49a; --notice-ink: #6d4516;
+  --error-bg: #f7e3dc; --tab-surface: #f9f7f2f7;
+  --chart-bar: #7da786; --chart-picked: #356f49; --focus: #96601f; --dot: #b87c38;
 }
 input, select, textarea { background: var(--field); border-color: var(--field-line); accent-color: var(--green); }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: .75; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline-color: var(--focus); }
+h1, h2, .pageTitle, .estimateTime, .metric strong { color: var(--green); }
+.controlCard { background: var(--hero-bg); color: var(--hero-ink); border: 1.5px solid var(--hero-border); }
+.controlCard h1, .controlCard h2 { color: var(--hero-ink); }
+.controlTop .eyebrow, .productFacts, .sessionCount, .actionHint { color: var(--hero-muted); }
+.sessionBadge { border-color: var(--hero-line); }
+.sessionCount strong { color: var(--hero-count); }
+.change, .finishAction { border-color: var(--hero-line); color: var(--hero-ink); }
+.primary { background: var(--primary-bg); border-color: var(--primary-bg); color: var(--primary-ink); }
+.mainAction { background: var(--action-bg); color: var(--action-ink); }
+.mainAction.confirming { background: var(--hero-inset); color: var(--hero-ink); }
+.chevron { color: var(--muted); }
+.notice, .updateBadge[data-state=available], .backupBadge.due { background: var(--notice-bg); border-color: var(--notice-line); color: var(--notice-ink); }
+.notice .hint { color: var(--notice-ink); }
+.status.error, .dialogError, .feedback #status.error, .updateBadge[data-state=error] { background: var(--error-bg); color: var(--danger); }
+.updateBadge[data-state=offline] { background: var(--soft); color: var(--muted); }
+.undo button, .feedback { border-color: var(--field-line); }
+.homeFeedbackSlot .feedback { background: var(--hero-inset); color: var(--hero-ink); }
+.homeFeedbackSlot #status, .homeFeedbackSlot .undo button { color: var(--hero-ink); }
+.homeFeedbackSlot .undo button { border-color: var(--hero-line); }
+.homeFeedbackSlot #dismissFeedback { color: var(--hero-muted); }
+.updateDot { background: var(--dot); }
 .tabs { background: var(--tab-surface); }
 .calendar .has { border-color: var(--field-line); }
 .trendCol i { background: var(--chart-bar); }
-.brandMain img { width: 50px; height: 50px; flex-shrink: 0; }
+.trendCol.picked i, button.trendCol:hover i { background: var(--chart-picked); }
+.card, .metric { border-color: var(--line); }
+.brandMain img { width: 50px; height: 50px; flex-shrink: 0; border: 1px solid var(--line); }
 .themeOptions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .themeOptions button { display: grid; justify-items: center; gap: 8px; padding: 12px 6px; font-size: 13px; }
 .themeOptions button img { border-radius: 14px; }

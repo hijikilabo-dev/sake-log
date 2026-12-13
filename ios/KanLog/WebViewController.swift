@@ -11,14 +11,12 @@ final class WebViewController: UIViewController {
     private lazy var appearance = AppearanceBridge { [weak self] color in
         self?.view.backgroundColor = color
         self?.webView?.backgroundColor = color
+        self?.applyInterfaceStyle()
     }
     private var downloads: [WKDownload: URL] = [:]
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        // Matches the web app's background so the status bar area blends in.
-        view.backgroundColor = UIColor(red: 0xF7 / 255, green: 0xF5 / 255, blue: 0xED / 255, alpha: 1)
-
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
         config.allowsInlineMediaPlayback = true // camera preview uses <video playsinline>
@@ -39,6 +37,7 @@ final class WebViewController: UIViewController {
         )
         config.userContentController.addUserScript(hideUpdates)
         config.userContentController.addScriptMessageHandler(appearance, contentWorld: .page, name: "kanlogAppearance")
+        // Matches the page background so the status bar area blends in.
         view.backgroundColor = appearance.backgroundColor
         // The page reports when the "drinking ended?" reminder is due (kanlog-app.js).
         config.userContentController.add(FinishReminderHandler(), name: FinishReminder.messageName)
@@ -63,6 +62,17 @@ final class WebViewController: UIViewController {
             webView.bottomAnchor.constraint(equalTo: view.bottomAnchor), // CSS handles the home indicator
         ])
         webView.load(URLRequest(url: BundleSchemeHandler.startURL))
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        applyInterfaceStyle()
+    }
+
+    /// The forest theme is dark: the window needs to know, so the status bar,
+    /// keyboard, pickers and alerts stay readable.
+    private func applyInterfaceStyle() {
+        view.window?.overrideUserInterfaceStyle = appearance.interfaceStyle
     }
 
     private func openExternally(_ url: URL) {
@@ -178,10 +188,12 @@ private final class AppearanceBridge: NSObject, WKScriptMessageHandlerWithReply 
 
     var backgroundColor: UIColor {
         if selected == "linen" {
-            return UIColor(red: 243 / 255, green: 240 / 255, blue: 232 / 255, alpha: 1)
+            return UIColor(red: 0xF4 / 255, green: 0xF0 / 255, blue: 0xEC / 255, alpha: 1)
         }
-        return UIColor(red: 247 / 255, green: 245 / 255, blue: 237 / 255, alpha: 1)
+        return UIColor(red: 0, green: 0x48 / 255, blue: 0x34 / 255, alpha: 1)
     }
+
+    var interfaceStyle: UIUserInterfaceStyle { selected == "linen" ? .light : .dark }
 
     func userContentController(
         _ userContentController: WKUserContentController,

@@ -2,8 +2,8 @@
   'use strict';
   const storageKey = 'kanlog_appearance';
   const palettes = {
-    forest: { icon: './icon-forest.png', browserColor: '#123e32' },
-    linen: { icon: './icon-linen.png', browserColor: '#f3f0e8' }
+    forest: { icon: './icon-forest.png', browserColor: '#004834' },
+    linen: { icon: './icon-linen.png', browserColor: '#f4f0ec' }
   };
   const controls = [...document.querySelectorAll('[data-app-theme]')];
   const status = document.getElementById('themeStatus');
