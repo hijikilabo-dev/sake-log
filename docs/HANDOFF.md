@@ -1,12 +1,13 @@
 # HANDOFF — 缶ログ・酒ログ
-更新：2026-12-04 JST（自動収集の初回後）
+更新：2026-12-13 JST（名称を「缶ログ。」に変更・公開後）
 引渡し元：Claude Code／次の担当：未指定
-編集状態：飲酒終了の確認（最後の1本から1時間）を公開済み（版 2026-12-04-reminder）。iOS のビルドと実機の通知は未確認
+編集状態：名称変更「缶ログ。」を公開済み（版 2026-12-13-name）。iOS のビルド・実機（通知・名前・アイコン）は未確認
 作業ルート：.（ローカル保存先は導入一覧を参照）
 Gitブランチ：claude/canned-alcohol-app-review-jo7w7y（作業ブランチ claude/vigilant-albattani-kbmbov から早送りで取り込み）
-HEAD：このコミット。gh-pages：addbb70（版 2026-12-04-reminder・辞書599件。旧 beer-catalog.js は残置）
+HEAD：このコミット（名称変更は 8081051）。gh-pages：eb2dca7（版 2026-12-13-name・辞書599件。旧 beer-catalog.js は残置）
 
 ## 現在の作業
+- 名称変更：利用者に見える所を「缶ログ。」に（題名・見出し・下の一文・Web/iOSのホーム画面名・通知文・アイコン画像3つ）。書き出しファイル名・コード内の説明・README は「缶ログ」のまま（ユーザー承認）。
 - 飲酒終了の確認：Web版はホームの表示を6時間→1時間、iOS版は1時間後のローカル通知（1回、缶追加で付け替え、終了で取り消し）。公開済み。
 ## 完了・未完了
 - 完了：anlog-app 3cc07a7 の `beer-live-barcode.js`・`beer-camera-ui.js` をそのまま移植（移植前は同一内容と確認）。
@@ -19,7 +20,7 @@ HEAD：このコミット。gh-pages：addbb70（版 2026-12-04-reminder・辞�
 - 完了：`tools/catalog/sources/topvalu.py` を追加し、収集対象に追加（ユーザー指示）。度数は純アルコール量から計算。試し実行（--dry-run）で単品の缶69件、エラー0件。辞書はまだ書き換えていない。
 - 完了：`kanlog-app.js` の `syncReminder` が通知時刻を iOS へ送る（`window.webkit.messageHandlers.kanlogReminder`）。`ios/KanLog/WebViewController.swift` に `FinishReminder`（UNUserNotificationCenter）。Swift はこの環境でビルド未確認。
 ## 次の具体的作業
-0. Mac で開発ブランチを git pull し、Xcode でビルド・実機確認（通知の許可、1時間後の通知、缶追加で付け替え、終了で取り消し）。ビルドできなければエラーを見て直す。
+0. Mac で開発ブランチを git pull し、Xcode でビルド・実機確認（ホーム画面の名前「缶ログ。」と新アイコン、通知の許可、1時間後の通知、缶追加で付け替え、終了で取り消し）。ビルドできなければエラーを見て直す。
 1. 12/15 の定期実行の結果を確認する（Actions「Update barcode catalog」）。
 2. 実機で、カメラの読み取り（縦向き・斜め・暗所）と iOS 版の辞書取得を確認する。iOS 版へ入れるときはビルド番号を上げて再アーカイブする。
 3. gh-pages の旧 beer-catalog.js は、前の版の利用者がいなくなった頃に削除してよいか確認する。
@@ -27,6 +28,7 @@ HEAD：このコミット。gh-pages：addbb70（版 2026-12-04-reminder・辞�
 - beer-save：beer-live-barcode.js、beer-camera-ui.js、kanlog-catalog.js（新規）、beer-catalog.json（旧 .js）、kanlog-app.js、index.html、log.html、sw.js、kanlog-maintenance.js、kanlog-release.json
 - tools/catalog：update_catalog.py、sources/kirin.py、README.md／ios：README.md、KanLog/BundleSchemeHandler.swift／.github/workflows/update-catalog.yml
 ## 検証
+- 今回（名称変更）：手元と公開版を Chromium で確認。題名・見出し・下の一文・manifest が「缶ログ。」、版 2026-12-13-name、辞書599件、エラーなし。公開版の icon-512.png は手元と同一。iOS は未確認。
 - 今回（飲酒終了の確認・Chromium）：Web版は30分で非表示・61分で表示。iOS の受け口を模した確認で、開いた直後に予約、缶追加で60分後へ付け替え、終了で取り消し、時刻を過ぎていれば予約しない（iOS側で無視）。実機の通知は未確認。
 - 今回（Node）：読み込み処理11件OK（Web通信あり・なし・保存なし・壊れた辞書・404・iOS の各順番）。収集スクリプトの読み書きは往復で同一、キリンの既存番号134件は変更前と同数。
 - 今回（Web・Chromium・スマホ幅）：522件表示、JAN 4901004006714→アサヒスーパードライ、お知らせ非表示、サーバー停止後と辞書だけ取得失敗時も522件。
