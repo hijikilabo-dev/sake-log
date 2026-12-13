@@ -6,6 +6,10 @@ import WebKit
 /// permission and opening external links in Safari.
 final class WebViewController: UIViewController {
     private var webView: WKWebView!
+    private lazy var appearance = AppearanceBridge { [weak self] color in
+        self?.view.backgroundColor = color
+        self?.webView?.backgroundColor = color
+    }
     private var downloads: [WKDownload: URL] = [:]
 
     override func viewDidLoad() {
@@ -32,6 +36,8 @@ final class WebViewController: UIViewController {
             forMainFrameOnly: true
         )
         config.userContentController.addUserScript(hideUpdates)
+        config.userContentController.addScriptMessageHandler(appearance, contentWorld: .page, name: "kanlogAppearance")
+        view.backgroundColor = appearance.backgroundColor
 
         webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = self
@@ -143,5 +149,72 @@ extension WebViewController: WKUIDelegate {
     // don't ask a second time for the bundled page.
     func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
         decisionHandler(origin.protocol == BundleSchemeHandler.scheme ? .grant : .prompt)
+    }
+}
+
+
+// Only the bundled main page may select a bundled app icon.
+@MainActor
+private final class AppearanceBridge: NSObject, WKScriptMessageHandlerWithReply {
+    private let updateBackground: (UIColor) -> Void
+    private let alternateIcon = "AppIconLinen"
+    private let fallbackKey = "kanlogAppearance"
+
+    init(updateBackground: @escaping (UIColor) -> Void) {
+        self.updateBackground = updateBackground
+    }
+
+    private var selected: String {
+        if !UIApplication.shared.supportsAlternateIcons {
+            return UserDefaults.standard.string(forKey: fallbackKey) == "linen" ? "linen" : "forest"
+        }
+        return UIApplication.shared.alternateIconName == alternateIcon ? "linen" : "forest"
+    }
+
+    var backgroundColor: UIColor {
+        if selected == "linen" {
+            return UIColor(red: 243 / 255, green: 240 / 255, blue: 232 / 255, alpha: 1)
+        }
+        return UIColor(red: 247 / 255, green: 245 / 255, blue: 237 / 255, alpha: 1)
+    }
+
+    func userContentController(
+        _ userContentController: WKUserContentController,
+        didReceive message: WKScriptMessage,
+        replyHandler: @escaping (Any?, String?) -> Void
+    ) {
+        let frame = message.frameInfo
+        guard frame.isMainFrame,
+              frame.securityOrigin.protocol == BundleSchemeHandler.scheme,
+              frame.securityOrigin.host == "localhost",
+              let requested = message.body as? String else {
+            replyHandler(nil, "外観を変更できません。")
+            return
+        }
+        if requested == "current" {
+            replyHandler(selected, nil)
+            return
+        }
+        guard requested == "forest" || requested == "linen" else {
+            replyHandler(nil, "選べない外観です。")
+            return
+        }
+        guard UIApplication.shared.supportsAlternateIcons else {
+            UserDefaults.standard.set(requested, forKey: fallbackKey)
+            updateBackground(backgroundColor)
+            replyHandler(requested, nil)
+            return
+        }
+        let icon = requested == "linen" ? alternateIcon : nil
+        UIApplication.shared.setAlternateIconName(icon) { [weak self] error in
+            Task { @MainActor in
+                guard let self, error == nil else {
+                    replyHandler(nil, "アイコンを変更できませんでした。")
+                    return
+                }
+                self.updateBackground(self.backgroundColor)
+                replyHandler(self.selected, nil)
+            }
+        }
     }
 }
