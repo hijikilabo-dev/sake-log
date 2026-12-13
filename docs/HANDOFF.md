@@ -1,30 +1,31 @@
 # HANDOFF — 缶ログ・酒ログ
-更新：2026-12-13 JST
+更新：2026-12-13 JST（外観切り替えを最新版と統合）
 引渡し元：Claude Code／次の担当：未指定
-編集状態：外観切り替えを開発版で実装。未コミット。iOSのアップロード済みビルドは1（審査は未申請）
+編集状態：版 2026-12-13-theme を claude/theme-merge で統合・確認済み。push・開発ブランチへの取り込み・gh-pages 公開は未実施（要確認）
 作業ルート：.（ローカル保存先は導入一覧を参照）
-Gitブランチ：claude/canned-alcohol-app-review-jo7w7y
-HEAD：831f761fdd566c730841a4189b243080f925f290（origin と一致）。gh-pages：681cd36（版 2026-11-05-trend・辞書522件）
+Gitブランチ：claude/theme-merge（外観切り替え d18e442 に origin/claude/canned-alcohol-app-review-jo7w7y cb2b006 を merge）
+HEAD：このコミット。公開中の gh-pages：eb2dca7（版 2026-12-13-name・辞書599件。旧 beer-catalog.js は残置）
 
 ## 現在の作業
-- 深緑と金・生成りと緑の2テーマを設定に追加。画面とアイコンを連動。Webは画面内アイコンとタブのアイコン、iOSは対応端末のホーム画面アイコンも連動。
-## 完了・未完了
-- 完了：`beer-core.js` に `trend`・`weekStart` を追加。棒の値は `aggregate` と同じ計算で、集計の数字と一致する。
-- 完了：集計画面に「推移」カード。今週・今月は日別、今年・全期間は月別（36か月を超えると年別）。本数・純アルコール・金額を切替。今日では非表示。棒を押すと値を表示、未選択時はいちばん多い棒を表示。
-- 完了：版 2026-11-05-trend（5か所）。log.html は index.html と同一内容に同期。外部ライブラリなし。
-- 完了（前回）：Bundle ID com.hijikilabo.kanlog、Team A56C7H79Z6、1.0（ビルド1）をアップロード。ITSAppUsesNonExemptEncryption=NO。
-- 既存：辞書522件公開済み。毎月のActionsは gh-pages 側。サントリーは手作業。
+- 深緑と金・生成りと緑の2テーマ。設定で切り替え、画面内とタブのアイコン、iOS はホーム画面アイコンも連動（`kanlog-theme.js`、`WebViewController.swift` の `AppearanceBridge`）。
+- アイコンは新デザインが正。icon-192/512.png・icon.svg（PNG埋め込み）・旧 AppIcon も深緑版に置き換え済み。maskable の丸型では右上の泡の端が少し欠ける可能性。
+## 既存の状態（公開済み）
+- 名前「缶ログ。」。書き出しファイル名・コード内の説明・README は「缶ログ」のまま（ユーザー承認）。
+- 飲酒終了の確認：最後の1本から1時間で、Webはホームに表示、iOSはローカル通知（`FinishReminder`）。
+- 商品辞書は `beer-catalog.json` と `kanlog-catalog.js`。1日・15日に `.github/workflows/update-catalog.yml` が収集し、開発ブランチと gh-pages へ反映（承認済み）。
+- iOS のアップロード済みビルドは1（審査は未申請。申請はユーザーの指示があるまでしない）。
 ## 次の具体的作業
-1. iOS版へ入れるときはビルド番号を上げて再アーカイブ・アップロードする。
-2. 12/1 の自動実行の結果を確認する。
-3. App Store Connect でビルドの処理完了を確認し、TestFlight で実機のカメラ読み取りと新しい操作を確認する。審査の申請はユーザーの指示があるまでしない。
-## 変更ファイル・未コミット変更
-- コミット f99ffe2：推移グラフと版上げ。gh-pages 681cd36：同内容（Pages反映確認済み）
-- 今回の未コミット：beer-save の外観・版番号・配信設定、iOSの代替アイコン・WebView連携、当文書。着手前の未コミットはなし。
-## 検証
-- 今回：Chromeのスマホ幅で両テーマ、各画面への反映、再読み込み時の選択、両HTMLを確認。iPhone Airシミュレーターで開発版の起動と、ビルドへの主・代替アイコン収録を確認。iOSでの切り替え操作と実機ホームの反映は未確認。
-- 今回（Node）：今週・今月・今年・全期間で、棒の合計が `aggregate` の本数・純アルコール・金額・未確認数と一致。
-- 今回（Web・スマホ幅・試験データ）：期間ごとの棒の数と目盛り、切替、棒のタップ、今日で非表示、本数だけの記録の表示、はみ出しなしを確認。マウス移動とフォーカスは合成イベントで確認（実機の操作は未確認）。
-- 既存：照合テスト10件全OK、Actions手動実行成功。アップロードは Upload succeeded まで確認、ビルドの処理完了は未確認。カメラ読み取りは未確認（実機のみ）。
+1. ユーザーに確認して、push → 開発ブランチへの取り込み → gh-pages へ公開。
+2. 実機で、アイコン切り替え、1時間後の通知（缶追加で付け替え、終了で取り消し）、カメラの読み取り、辞書の取得を確認。
+3. iOS版へ入れるときはビルド番号を上げて再アーカイブする。
+4. 12/15 の定期実行の結果を確認（Actions「Update barcode catalog」）。
+5. gh-pages の旧 beer-catalog.js は、前の版の利用者がいなくなった頃に削除してよいか確認。
+## 変更ファイル（cb2b006 との差）
+- beer-save：kanlog-theme.js・icon-forest.png・icon-linen.png（新規）、index.html・log.html（同一）、kanlog.css、sw.js、manifest.webmanifest、icon.svg・icon-192/512.png、kanlog-maintenance.js、kanlog-release.json
+- ios：WebViewController.swift、project.pbxproj、Assets（AppIconForest・AppIconLinen 追加、AppIcon 差し替え）
+## 検証（今回）
+- Web（Playwright・Chrome・スマホ幅・手元）：辞書599件、JAN 4901004006714→アサヒスーパードライ、30分で非表示・61分で確認表示、外観の切り替えと再読み込み・log.html・オフラインでの保持、保存対象21件。
+- iOS（シミュレーター iPhone 18 Pro Max・iOS 27.2）：ビルド成功、深緑→生成り→深緑の切り替え、再起動後の保持、ホーム画面の名前「缶ログ。」とアイコン、JAN照合。
+- 通知：待ち時間だけ90秒に縮めた一時ビルドで受信を確認（本体は1時間のまま）。付け替え・取り消し、実機は未確認。
 ## 必要な参照先
 - `tools/catalog/README.md`、`ios/README.md` の関連節。

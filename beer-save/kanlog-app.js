@@ -46,7 +46,7 @@
   let historyLimit=HISTORY_PAGE,sessionLimit=SESSION_PAGE;
   // A second "+1" soon after the last can asks for one more tap, so a double
   // tap or pocket press does not silently record extra cans.
-  const RAPID_ADD_MS=60000,CONFIRM_WINDOW_MS=5000,CONFIRM_DELAY_MS=400,IDLE_SESSION_MS=6*3600000;
+  const RAPID_ADD_MS=60000,CONFIRM_WINDOW_MS=5000,CONFIRM_DELAY_MS=400,IDLE_SESSION_MS=3600000;
   let confirmAddFrom=0,confirmAddUntil=0;
   function renderFeedback(){
     const slot=$(currentView==='home'?'homeFeedbackSlot':'globalFeedbackSlot');
@@ -248,7 +248,18 @@
       $('sessionReminderText').textContent=overnight?'前回の飲酒が終了未記録です。':'最後の1本から'+Math.floor((Date.now()-lastAt)/3600000)+'時間たちました。飲酒は終わりましたか？';
       $('finishAtLast').textContent='最後の1本の時刻（'+stamp(new Date(lastAt).toISOString(),overnight)+'）で終える';
     }
+    syncReminder(active?lastAt+IDLE_SESSION_MS:null);
     renderFeedback();
+  }
+  // The iOS app turns this into a local notification an hour after the last can
+  // (ios/KanLog/WebViewController.swift). The web version has no way to notify
+  // while closed, so it relies on the home-screen notice above.
+  let reminderAt;
+  function syncReminder(at){
+    const bridge=window.webkit?.messageHandlers?.kanlogReminder;
+    if(!bridge||at===reminderAt)return;
+    reminderAt=at;
+    try{bridge.postMessage({at});}catch(_){}
   }
   function renderHistory(){
     const missing=state.drinks.filter(d=>d.purchasePriceYen===null).length;
@@ -617,11 +628,13 @@
     repo=S.open(localStorage);state=repo.get();blocked=repo.hasConflict();
     if(M){let raw=null;try{raw=localStorage.getItem(M.BACKUP_KEY);}catch(_){}backupMeta=M.backupMeta(raw);try{backupTracked=JSON.parse(raw)?.firstSeenAt===backupMeta.firstSeenAt;}catch(_){backupTracked=false;}$('appVersion').textContent='このアプリの版：'+M.VERSION;}
     cursor=B.currentDay(state).slice(0,7);$('countDay').value=B.currentDay(state);$('dayCount').value=B.aggregate(state,k=>k===B.currentDay(state)).count;
-    const cat=window.BeerCatalog;
-    $('beerCatalogInfo').textContent=cat?'JAN '+cat.products.length+'件 / 確認 '+(cat.autoUpdate?.checkedOn||cat.verifiedOn)+'。辞書にない商品は手動で登録できます。容量や度数は缶の表示を確認してください。':'商品辞書を読み込めませんでした。手動登録は利用できます。';
+    // The catalog is a separate data file fetched at start-up (kanlog-catalog.js); the app works without it.
+    const showCatalog=(cat,loading)=>{$('beerCatalogInfo').textContent=cat?'JAN '+cat.products.length+'件 / 確認 '+window.KanCatalog.checkedOn(cat)+'。辞書にない商品は手動で登録できます。容量や度数は缶の表示を確認してください。':loading?'商品辞書を読み込んでいます…':'商品辞書を読み込めませんでした。手動登録は利用できます。通信できる状態で開き直すと読み込みます。';};
+    showCatalog(null,!!window.KanCatalog);
+    if(window.KanCatalog)window.KanCatalog.load().then(({catalog})=>{if(catalog)window.BeerCatalog=catalog;showCatalog(catalog,false);});
     if(blocked)note('旧画面から記録が変更されています。JSONを退避して内容を確認してください。保存は停止しています。',true);
     render();
-    const barcode=window.KanBarcode.create({getState:()=>state,catalog:cat?.products||[],onReview:(p,message)=>guard(()=>openProduct(p,false,message))});
+    const barcode=window.KanBarcode.create({getState:()=>state,getCatalog:()=>window.BeerCatalog?.products||[],onReview:(p,message)=>guard(()=>openProduct(p,false,message))});
     for(const id of ['beerLiveButton','pickerBarcode'])$(id).onclick=()=>guard(()=>{ensureWrite();close('productPicker');barcode.start();});
     // With nothing registered yet, an empty picker is a dead end: go straight to the scanner.
     $('chooseProduct').onclick=()=>guard(()=>{ensureWrite();if(!availableProducts().length){barcode.start();return;}renderPicker();open('productPicker');});
