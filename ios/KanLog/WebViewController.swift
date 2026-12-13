@@ -180,7 +180,7 @@ enum FinishReminder {
             guard granted, interval > 1 else { return }
             let content = UNMutableNotificationContent()
             content.title = "飲酒は終わりましたか？"
-            content.body = "最後の1本から1時間たちました。終わっていたら、缶ログで終了を記録してください。"
+            content.body = "最後の1本から1時間たちました。終わっていたら、「缶ログ。」で終了を記録してください。"
             content.sound = .default
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
             center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: trigger))
