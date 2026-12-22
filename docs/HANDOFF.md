@@ -1,7 +1,7 @@
 # HANDOFF — 缶ログ・酒ログ
 更新：2026-12-22 JST（版 2026-12-22-action をコミット・公開。iPhone 16 Pro にも反映済み）
 引渡し元：Claude Code／次の担当：未指定
-編集状態：実装は 945af0c にコミット。開発ブランチの push は未実施
+編集状態：実装は 945af0c にコミット。開発ブランチも push 済み
 作業ルート：.（ローカル保存先は導入一覧を参照）
 Gitブランチ：claude/canned-alcohol-app-review-jo7w7y
 HEAD：945af0c5871672d97e355f4bde48f0aad1a82fcb（実装）とこの記録のコミット。公開中の gh-pages は 147ae65（2026-12-22-action）
@@ -17,7 +17,7 @@ HEAD：945af0c5871672d97e355f4bde48f0aad1a82fcb（実装）とこの記録のコ
 - 商品辞書は `beer-catalog.json` と `kanlog-catalog.js`。1日・15日に `.github/workflows/update-catalog.yml` が収集し、開発ブランチと gh-pages へ反映（承認済み）。
 - iOS のアップロード済みビルドは1（審査は未申請。申請はユーザーの指示があるまでしない）。
 ## 次の具体的作業
-1. 開発ブランチの push（ユーザー確認後）。
+1. iPhone で削除ボタンと通知のボタン2つを実使用で確認。
 2. 実機で未確認：削除ボタン、通知のボタン2つ、文字の見え方、カメラの読み取り。
 3. iOS版へ入れるときはビルド番号を上げて再アーカイブする。
 4. 公開元は hijikilabo-dev/sake-log。旧URL hijikilabo.github.io/sake-log は hijikilabo.github.io 側の sync-sake-log（定期・手動）でコピーされる。2026-12-22 は手動実行して両URLの版を確認。
