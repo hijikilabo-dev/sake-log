@@ -14,6 +14,7 @@ final class WebViewController: UIViewController {
         self?.applyInterfaceStyle()
     }
     private var downloads: [WKDownload: URL] = [:]
+    private var pageReady = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -41,7 +42,7 @@ final class WebViewController: UIViewController {
         view.backgroundColor = appearance.backgroundColor
         // The page reports when the "drinking ended?" reminder is due (kanlog-app.js).
         config.userContentController.add(FinishReminderHandler(), name: FinishReminder.messageName)
-        UNUserNotificationCenter.current().delegate = self
+        NotificationCenter.default.addObserver(self, selector: #selector(deliverAction), name: AppAction.requested, object: nil)
 
         webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = self
@@ -112,9 +113,32 @@ extension WebViewController: WKNavigationDelegate {
         download.delegate = self
     }
 
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        pageReady = false
+    }
+
+    // The page's scripts have run: hand over an action that was waiting.
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        pageReady = true
+        deliverAction()
+    }
+
     // The web content process can be killed in the background; reload it.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        pageReady = false
         webView.reload()
+    }
+}
+
+extension WebViewController {
+    /// Passes a notification button or home screen quick action to the page
+    /// (window.kanlogAction in kanlog-app.js), once.
+    @objc private func deliverAction() {
+        guard pageReady, let action = AppAction.take() else { return }
+        webView.evaluateJavaScript("window.kanlogAction?.('\(action.rawValue)') === true") { _, error in
+            // The page was gone; keep the action for the next load.
+            if error != nil { AppAction.restore(action) }
+        }
     }
 }
 
@@ -236,13 +260,6 @@ private final class AppearanceBridge: NSObject, WKScriptMessageHandlerWithReply 
     }
 }
 
-extension WebViewController: UNUserNotificationCenterDelegate {
-    // Show the reminder as a banner even while the app is open.
-    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        completionHandler([.banner, .sound])
-    }
-}
-
 /// One local notification, an hour after the last can of an unfinished
 /// session, asking whether drinking has ended. The page sends the due time
 /// ({at: milliseconds since 1970}) whenever it changes, or {at: null} when
@@ -252,6 +269,20 @@ extension WebViewController: UNUserNotificationCenterDelegate {
 enum FinishReminder {
     static let messageName = "kanlogReminder"
     static let identifier = "finish-reminder"
+    static let categoryIdentifier = "finish-reminder"
+
+    /// The buttons shown when the reminder is pressed and held. Both open the
+    /// app, because the records live in the page.
+    static var category: UNNotificationCategory {
+        UNNotificationCategory(
+            identifier: categoryIdentifier,
+            actions: [
+                UNNotificationAction(identifier: AppAction.add.rawValue, title: "もう1本", options: [.foreground]),
+                UNNotificationAction(identifier: AppAction.finish.rawValue, title: "終わった（最後の1本の時刻で）", options: [.foreground]),
+            ],
+            intentIdentifiers: []
+        )
+    }
 
     static func update(_ body: Any) {
         let center = UNUserNotificationCenter.current()
@@ -265,8 +296,9 @@ enum FinishReminder {
             guard granted, interval > 1 else { return }
             let content = UNMutableNotificationContent()
             content.title = "飲酒は終わりましたか？"
-            content.body = "最後の1本から1時間たちました。終わっていたら、「缶ログ。」で終了を記録してください。"
+            content.body = "最後の1本から1時間たちました。長押しすると、ここから記録できます。"
             content.sound = .default
+            content.categoryIdentifier = categoryIdentifier
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
             center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: trigger))
         }
