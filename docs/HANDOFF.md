@@ -19,7 +19,7 @@ HEAD：52f6323efacc1e7a8b1058837fbe6daa3b75ac5c（実装）とこの記録のコ
 - 商品辞書は `beer-catalog.json` と `kanlog-catalog.js`。1日・15日に `.github/workflows/update-catalog.yml` が収集し、開発ブランチと gh-pages へ反映（承認済み）。
 - iOS のアップロード済みビルドは1（審査は未申請。申請はユーザーの指示があるまでしない）。
 ## 次の具体的作業
-1. 版 2026-12-24-easy：実機での画面操作は本人の確認待ち。開発ブランチの push はユーザー確認後。改善案の5（先月比較）・6（設定整理）は未着手。
+1. 版 2026-12-24-easy：実機での画面操作は本人の確認待ち。開発ブランチは push 済み。改善案の5（先月比較）・6（設定整理）は未着手。
 2. 実機で未確認：削除ボタン、通知のボタン2つ、文字の見え方、カメラの読み取り。
 3. iOS版へ入れるときはビルド番号を上げて再アーカイブする。
 4. 公開元は hijikilabo-dev/sake-log。旧URL hijikilabo.github.io/sake-log は hijikilabo.github.io 側の sync-sake-log（定期・手動）でコピーされる。2026-12-22 は手動実行して両URLの版を確認。
