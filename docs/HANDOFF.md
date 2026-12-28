@@ -1,10 +1,10 @@
 # HANDOFF — 缶ログ・酒ログ
-更新：2026-12-28 JST（版 2026-12-28-own：同梱の商品データと自動収集を外した。未コミット・未公開・実機未反映）
+更新：2026-12-28 JST（版 2026-12-28-own：同梱の商品データと自動収集を外し、公開済み。実機未反映）
 引渡し元：Claude Code／次の担当：未指定
-編集状態：2026-12-28-own は未コミット。実機・公開（新旧URL）は 2026-12-24-easy のまま
+編集状態：コミット・push・公開済み。公開（新旧URL）は 2026-12-28-own、実機は 2026-12-24-easy
 作業ルート：.（ローカル保存先は導入一覧を参照）
 Gitブランチ：claude/canned-alcohol-app-review-jo7w7y
-HEAD：b3144926b129918f7d37798b320ed369d0efe7f9（2026-12-28-own の変更は未コミット）。公開中の gh-pages は ded99fd82e183e2ffe52c3e6f8a0299eb2f35ee8（2026-12-24-easy）
+HEAD：66836304ee7a61d67f351051b4ac4ffc33ad7fa9（実装）とこの記録のコミット。公開中の gh-pages は 5adcc8b01760d9aca3c9379b92fab0f59016d74e
 
 ## 現在の作業
 - 2026-12-28-own：各社の利用規約を確認し、ユーザー判断で `beer-catalog.json`・`kanlog-catalog.js`・`update-catalog.yml` を削除。バーコードは登録済みの銘柄を呼び出す。端末の旧辞書の控えは起動時に削除。内蔵ブラウザで登録→照合を確認（Service Worker の登録はこのブラウザで失敗したため、オフライン動作は未確認）。
@@ -17,14 +17,13 @@ HEAD：b3144926b129918f7d37798b320ed369d0efe7f9（2026-12-28-own の変更は未
 ## 既存の状態（公開済み）
 - 名前「缶ログ。」。書き出しファイル名・コード内の説明・README は「缶ログ」のまま（ユーザー承認）。
 - 飲酒終了の確認：最後の1本から1時間で、Webはホームに表示、iOSはローカル通知（`FinishReminder`）。
-- 商品辞書は廃止。`tools/catalog` は停止中の記録として残置。公開中の版には、反映するまで辞書と月2回の自動収集（次回 2027-01-01）が残る。git の履歴にも旧データは残る。
+- 商品辞書は廃止。`tools/catalog` は停止中の記録として残置。公開中の新旧URLから商品データは削除済み、自動収集のワークフローもなし。git の履歴には旧データが残る。
 - iOS のアップロード済みビルドは1（審査は未申請。申請はユーザーの指示があるまでしない）。
 ## 次の具体的作業
-1. 版 2026-12-28-own：ユーザー確認後にコミット・push・gh-pages 公開（gh-pages の beer-catalog.json・旧 beer-catalog.js・update-catalog.yml も削除）。旧URL側の `sync-sake-log.py` は beer-catalog.json を必須にしているため、hijikilabo.github.io の修正と旧ファイル削除が必要（要確認）。
+1. 版 2026-12-28-own の iPhone への上書き（ユーザー確認後）。旧URL側は hijikilabo.github.io 93078d7 で同期スクリプトを修正し旧ファイルを削除済み。
 2. 実機で未確認：削除ボタン、通知のボタン2つ、文字の見え方、カメラの読み取り。
 3. iOS版へ入れるときはビルド番号を上げて再アーカイブする。
 4. 公開元は hijikilabo-dev/sake-log。旧URL hijikilabo.github.io/sake-log は hijikilabo.github.io 側の sync-sake-log（定期・手動）でコピーされる。2026-12-22 は手動実行して両URLの版を確認。
-5. 旧 beer-catalog.js の削除は上の1に含める。
 ## 変更ファイル（35a9794 との差）
 - beer-save：index.html・log.html（同一）、kanlog-app.js、beer-core.js、kanlog.css、sw.js、kanlog-maintenance.js、kanlog-release.json
 - ios：KanLogApp.swift、WebViewController.swift
