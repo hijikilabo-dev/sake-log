@@ -6,8 +6,7 @@ import WebKit
 ///
 /// A custom scheme gives the page a stable origin, so localStorage persists
 /// between launches and the camera (getUserMedia) is available. The app's own
-/// files are never loaded from the network; only the product catalog is
-/// fetched from the published web version (see beer-save/kanlog-catalog.js).
+/// files are never loaded from the network.
 @MainActor
 final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
     static let scheme = "app"
