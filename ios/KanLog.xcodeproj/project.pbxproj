@@ -12,7 +12,36 @@
 		A10000000000000000000003 /* BundleSchemeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* BundleSchemeHandler.swift */; };
 		A10000000000000000000004 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* Assets.xcassets */; };
 		A10000000000000000000005 /* beer-save in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* beer-save */; };
+		A10000000000000000000006 /* DrinkingAttributes.swift */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007; };
+		A10000000000000000000007 /* DrinkingActivity.swift */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008; };
+		A10000000000000000000008 /* DrinkingAttributes.swift */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007; };
+		A10000000000000000000009 /* KanLogWidgetBundle.swift */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009; };
+		A10000000000000000000010 /* KanLogWidget.appex */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AA0000000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A70000000000000000000001;
+			proxyType = 1;
+			remoteGlobalIDString = A50000000000000000000002;
+			remoteInfo = KanLogWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A60000000000000000000005 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A10000000000000000000010 /* KanLogWidget.appex */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		A20000000000000000000001 /* KanLogApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KanLogApp.swift; sourceTree = "<group>"; };
@@ -21,10 +50,22 @@
 		A20000000000000000000004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A20000000000000000000005 /* beer-save */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "beer-save"; path = "../beer-save"; sourceTree = SOURCE_ROOT; };
 		A20000000000000000000006 /* KanLog.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KanLog.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000000000000000000007 /* DrinkingAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrinkingAttributes.swift; sourceTree = "<group>"; };
+		A20000000000000000000008 /* DrinkingActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrinkingActivity.swift; sourceTree = "<group>"; };
+		A20000000000000000000009 /* KanLogWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KanLogWidgetBundle.swift; sourceTree = "<group>"; };
+		A20000000000000000000010 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A20000000000000000000011 /* KanLogWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = KanLogWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		A30000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A30000000000000000000002 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -38,6 +79,7 @@
 			isa = PBXGroup;
 			children = (
 				A40000000000000000000002 /* KanLog */,
+				A40000000000000000000004 /* KanLogWidget */,
 				A20000000000000000000005 /* beer-save */,
 				A40000000000000000000003 /* Products */,
 			);
@@ -49,15 +91,27 @@
 				A20000000000000000000001 /* KanLogApp.swift */,
 				A20000000000000000000002 /* WebViewController.swift */,
 				A20000000000000000000003 /* BundleSchemeHandler.swift */,
+				A20000000000000000000007 /* DrinkingAttributes.swift */,
+				A20000000000000000000008 /* DrinkingActivity.swift */,
 				A20000000000000000000004 /* Assets.xcassets */,
 			);
 			path = KanLog;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000004 /* KanLogWidget */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000009 /* KanLogWidgetBundle.swift */,
+				A20000000000000000000010 /* Info.plist */,
+			);
+			path = KanLogWidget;
 			sourceTree = "<group>";
 		};
 		A40000000000000000000003 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000006 /* KanLog.app */,
+				A20000000000000000000011 /* KanLogWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -72,15 +126,33 @@
 				A60000000000000000000001 /* Sources */,
 				A30000000000000000000001 /* Frameworks */,
 				A60000000000000000000002 /* Resources */,
+				A60000000000000000000005 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				AB0000000000000000000001 /* PBXTargetDependency */,
 			);
 			name = KanLog;
 			productName = KanLog;
 			productReference = A20000000000000000000006 /* KanLog.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A50000000000000000000002 /* KanLogWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A80000000000000000000003;
+			buildPhases = (
+				A60000000000000000000003 /* Sources */,
+				A30000000000000000000002 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KanLogWidget;
+			productName = KanLogWidget;
+			productReference = A20000000000000000000011 /* KanLogWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -111,6 +183,7 @@
 			projectRoot = "";
 			targets = (
 				A50000000000000000000001 /* KanLog */,
+				A50000000000000000000002 /* KanLogWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -135,10 +208,29 @@
 				A10000000000000000000001 /* KanLogApp.swift in Sources */,
 				A10000000000000000000002 /* WebViewController.swift in Sources */,
 				A10000000000000000000003 /* BundleSchemeHandler.swift in Sources */,
+				A10000000000000000000006 /* DrinkingAttributes.swift in Sources */,
+				A10000000000000000000007 /* DrinkingActivity.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A60000000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000008 /* DrinkingAttributes.swift in Sources */,
+				A10000000000000000000009 /* KanLogWidgetBundle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AB0000000000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A50000000000000000000002 /* KanLogWidget */;
+			targetProxy = AA0000000000000000000001;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A90000000000000000000001 /* Debug */ = {
@@ -189,6 +281,7 @@
 				DEVELOPMENT_TEAM = A56C7H79Z6;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "缶ログ。";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				INFOPLIST_KEY_NSCameraUsageDescription = "缶のバーコードを読み取って銘柄を登録するためにカメラを使います。";
@@ -219,6 +312,7 @@
 				DEVELOPMENT_TEAM = A56C7H79Z6;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "缶ログ。";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				INFOPLIST_KEY_NSCameraUsageDescription = "缶のバーコードを読み取って銘柄を登録するためにカメラを使います。";
@@ -234,6 +328,54 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.hijikilabo.kanlog;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		A90000000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = A56C7H79Z6;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = KanLogWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "缶ログ。";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hijikilabo.kanlog.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A90000000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = A56C7H79Z6;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = KanLogWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "缶ログ。";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hijikilabo.kanlog.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -256,6 +398,15 @@
 			buildConfigurations = (
 				A90000000000000000000003 /* Debug */,
 				A90000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A80000000000000000000003 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A90000000000000000000005 /* Debug */,
+				A90000000000000000000006 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

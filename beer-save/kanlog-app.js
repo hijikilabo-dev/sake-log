@@ -349,6 +349,7 @@
       $('finishAtLast').textContent='最後の1本の時刻（'+stamp(new Date(lastAt).toISOString(),overnight)+'）で終える';
     }
     syncReminder(active?lastAt+IDLE_SESSION_MS:null);
+    syncSession(active?Date.parse(active.startedAt):null,active?B.sessionSummary(state,active.id).count:0);
     renderFeedback();
   }
   // The iOS app turns this into a local notification an hour after the last can
@@ -360,6 +361,15 @@
     if(!bridge||at===reminderAt)return;
     reminderAt=at;
     try{bridge.postMessage({at});}catch(_){}
+  }
+  // The iOS app shows "drinking now" on the lock screen while a session is open
+  // (ios/KanLog/DrinkingActivity.swift).
+  let sessionSent;
+  function syncSession(start,count){
+    const bridge=window.webkit?.messageHandlers?.kanlogSession,value=start+':'+count;
+    if(!bridge||value===sessionSent)return;
+    sessionSent=value;
+    try{bridge.postMessage({start,count});}catch(_){}
   }
   function renderHistory(){
     const missing=state.drinks.filter(d=>d.purchasePriceYen===null).length;

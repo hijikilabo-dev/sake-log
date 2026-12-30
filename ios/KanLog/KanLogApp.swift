@@ -9,6 +9,10 @@ struct KanLogApp: App {
         WindowGroup {
             WebAppView()
                 .ignoresSafeArea()
+                // The buttons on the lock screen display (kanlog://add, kanlog://finish).
+                .onOpenURL { url in
+                    if url.scheme == "kanlog", let action = url.host.flatMap(AppAction.init) { AppAction.request(action) }
+                }
         }
     }
 }
@@ -19,7 +23,7 @@ struct WebAppView: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: WebViewController, context: Context) {}
 }
 
-/// Something asked for from outside the page: a notification button. It waits here until the page can take it.
+/// Something asked for from outside the page: a notification or lock screen button. It waits here until the page can take it.
 @MainActor
 enum AppAction: String {
     case add, finish

@@ -42,6 +42,7 @@ final class WebViewController: UIViewController {
         view.backgroundColor = appearance.backgroundColor
         // The page reports when the "drinking ended?" reminder is due (kanlog-app.js).
         config.userContentController.add(FinishReminderHandler(), name: FinishReminder.messageName)
+        config.userContentController.add(DrinkingActivityHandler(), name: DrinkingActivity.messageName)
         NotificationCenter.default.addObserver(self, selector: #selector(deliverAction), name: AppAction.requested, object: nil)
 
         webView = WKWebView(frame: .zero, configuration: config)
