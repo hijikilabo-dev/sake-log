@@ -1,12 +1,13 @@
 # HANDOFF — 缶ログ・酒ログ
-更新：2026-12-28 JST（版 2026-12-28-own：同梱の商品データと自動収集を外し、公開済み。iPhoneにも上書き済み）
-引渡し元：Claude Code／次の担当：未指定
-編集状態：コミット・push・公開済み。公開（新旧URL）は 2026-12-28-own、実機も 2026-12-28-own（起動まで確認、画面操作は本人未確認）
+更新：2026-12-30 JST（版 2026-12-30-cans）
+引渡し元：Codex／次の担当：未指定
+編集状態：実装をコミット・push・公開済み。既存の未追跡 ios/KanLog.xcodeproj/project.xcworkspace/ は対象外。今回の未コミット変更なし（本記録のコミット後）。
 作業ルート：.（ローカル保存先は導入一覧を参照）
 Gitブランチ：claude/canned-alcohol-app-review-jo7w7y
-HEAD：66836304ee7a61d67f351051b4ac4ffc33ad7fa9（実装）とこの記録のコミット。公開中の gh-pages は 5adcc8b01760d9aca3c9379b92fab0f59016d74e
+HEAD：1d3bf09c0311948f70fdde94ba8882a5551a30b0（実装）とこの記録のコミット。公開中の gh-pages は f52037865c18691ea70f86ea97916002ddce02cc
 
 ## 現在の作業
+- 2026-12-30-cans：ホームに当日の本数分の小さな缶を表示。銘柄のピン留め・検索、中央のバーコードボタン、外観切り替えを配置。
 - 2026-12-28-own：各社の利用規約を確認し、ユーザー判断で `beer-catalog.json`・`kanlog-catalog.js`・`update-catalog.yml` を削除。バーコードは登録済みの銘柄を呼び出す。端末の旧辞書の控えは起動時に削除。内蔵ブラウザで登録→照合を確認（Service Worker の登録はこのブラウザで失敗したため、オフライン動作は未確認）。
 - 2026-12-24-easy：いつもの値段（`referencePriceYen`）を記録に自動入力し、未設定なら最初の入力値を覚える。ホームのカードに直近3銘柄。履歴は直近7日＋月ごと折りたたみ。値段の一括消去は設定へ。内蔵ブラウザ（幅375/320）で確認。実機はインストールと起動まで確認、画面操作はユーザー未確認。
 - 値段：入力欄5か所は9999円まで（保存データ側の上限は変えない）。履歴の購入価格に「登録した値段をすべて消す」（`clearPrices`、基準価格は対象外）。Chrome系の内蔵ブラウザで確認。
@@ -20,16 +21,14 @@ HEAD：66836304ee7a61d67f351051b4ac4ffc33ad7fa9（実装）とこの記録のコ
 - 商品辞書は廃止。`tools/catalog` は停止中の記録として残置。公開中の新旧URLから商品データは削除済み、自動収集のワークフローもなし。git の履歴には旧データが残る。
 - iOS のアップロード済みビルドは1（審査は未申請。申請はユーザーの指示があるまでしない）。
 ## 次の具体的作業
-1. 版 2026-12-28-own の画面操作は本人の確認待ち。旧URL側は hijikilabo.github.io 93078d7 で同期スクリプトを修正し旧ファイルを削除済み。
-2. 実機で未確認：削除ボタン、通知のボタン2つ、文字の見え方、カメラの読み取り。
-3. iOS版へ入れるときはビルド番号を上げて再アーカイブする。
-4. 公開元は hijikilabo-dev/sake-log。旧URL hijikilabo.github.io/sake-log は hijikilabo.github.io 側の sync-sake-log（定期・手動）でコピーされる。2026-12-22 は手動実行して両URLの版を確認。
-## 変更ファイル（35a9794 との差）
-- beer-save：index.html・log.html（同一）、kanlog-app.js、beer-core.js、kanlog.css、sw.js、kanlog-maintenance.js、kanlog-release.json
-- ios：KanLogApp.swift、WebViewController.swift
-## 検証（今回・2026-12-22）
-- Web（Chrome・幅320/393）：横はみ出しなし、最小12px、44px未満のボタンなし、追加・終了・二重追加の確認を確認。
-- iOS シミュレーター（iOS 27.3・iPhone 17 Pro）：通知の到着とボタン2つの表示、「もう1本」で本数増、を確認（当時の長押し機能はその後削除）（通知は90秒に縮めた一時コピー）。
-- 未確認：通知の「終わった」を押す操作、実機、版 2026-12-13 系の過去の検証は上記 git 履歴を参照。
+1. 実機の削除ボタン、通知のボタン2つ、カメラの読み取り、Webのオフライン動作は今回未確認。次回の動作確認対象。
+2. App Store 用の次回提出時はビルド番号を上げて再アーカイブする。
+3. 公開元は hijikilabo-dev/sake-log。旧URL は hijikilabo.github.io 側の sync-sake-log（定期・手動）で同期。
+## 変更ファイル（5a0bff1 との差）
+- beer-save：index.html・log.html（同一）、kanlog-app.js、kanlog-theme.js、kanlog.css、sw.js、kanlog-maintenance.js、kanlog-release.json。引き継ぎは docs/HANDOFF.md。
+## 検証（2026-12-30）
+- 試用版でワインの登録、缶からの編集画面表示、再読み込み後の記録・ピン留め・外観の保持を確認。iPhoneへの上書き前後で保存内容が一致。本人がデザインを確認。
+- 公開時に構文・版・キャッシュ対象を確認。旧URLへの同期成功。新旧URLとも変更8ファイルが実機版と一致し、新URLでホーム表示を確認。
+- 過去（12/22）にシミュレーターで通知の到着・ボタン表示・「もう1本」を確認（90秒の一時設定）。
 ## 必要な参照先
 - `tools/catalog/README.md`、`ios/README.md` の関連節。
