@@ -160,6 +160,9 @@
     return canonical(next);
   }
   function keys(state) {return [...new Set([...Object.keys(state.countOnlyRecords),...state.drinks.map(d=>recordDay(d))])].sort();}
+  function tally(drinks,field,unknown=0){
+    return {value:drinks.reduce((s,d)=>s+(field(d)??0),0),unknown:unknown+drinks.filter(d=>field(d)===null).length};
+  }
   function aggregate(state,predicate=()=>true) {
     // One pass over drinks: per-day tallies replace repeated full scans.
     const details=[],included={},additional={};
@@ -169,7 +172,7 @@
     }
     const countKeys=Object.keys(state.countOnlyRecords).filter(predicate);
     const unknown=countKeys.reduce((s,key)=>s+state.countOnlyRecords[key]-(included[key]||0),0);
-    const sum=field=>({value:details.reduce((s,d)=>s+(field(d)??0),0),unknown:unknown+details.filter(d=>field(d)===null).length});
+    const sum=field=>tally(details,field,unknown);
     const alcohol=sum(d=>d.pureAlcoholGrams),calories=sum(d=>d.snapshot.caloriesKcal),spending=sum(d=>d.purchasePriceYen);
     const allKeys=[...new Set([...countKeys,...Object.keys(included),...Object.keys(additional)])],count=details.length+unknown;
     const dayCount=key=>(state.countOnlyRecords[key]||0)+(additional[key]||0);
@@ -268,6 +271,25 @@
     const drinks=state.drinks.filter(d=>d.sessionId===sid).sort((a,b)=>a.startedAt.localeCompare(b.startedAt));
     const grams=drinks.reduce((n,d)=>n+d.pureAlcoholGrams,0);
     return {session:clone(session),drinks:clone(drinks),count:drinks.length,grams,volumeMl:drinks.reduce((n,d)=>n+d.snapshot.volumeMl,0),beerEquivalent:grams/14,decompositionMinutes:Math.ceil(grams/state.settings.metabolismGramsPerHour*60-1e-9),estimate:estimate(drinks,state.settings.metabolismGramsPerHour,session.finishedAt)};
+  }
+  function sessionReview(state,sid){
+    const current=sessionSummary(state,sid);
+    const spending=tally(current.drinks,d=>d.purchasePriceYen);
+    const prior=state.sessions.filter(s=>s.finishedAt&&s.id!==sid&&s.finishedAt<=current.session.startedAt)
+      .sort((a,b)=>b.finishedAt.localeCompare(a.finishedAt))[0];
+    if(!prior)return {current,spending,previous:null,changes:[]};
+    const previous=sessionSummary(state,prior.id);
+    // Use the recorded size and strength, even if the product has since been edited.
+    const cans=new Map();
+    for(const [summary,sign] of [[previous,-1],[current,1]]){
+      for(const {snapshot:{volumeMl,alcoholPercent}} of summary.drinks){
+        const key=volumeMl+':'+alcoholPercent;
+        if(!cans.has(key))cans.set(key,{volumeMl,alcoholPercent,count:0});
+        cans.get(key).count+=sign;
+      }
+    }
+    const changes=[...cans.values()].filter(p=>p.count!==0).sort((a,b)=>a.count-b.count);
+    return {current,spending,previous,changes};
   }
   // Fixed-rate estimate: each can is treated as intake at its recorded start.
   // Decomposition continues between cans, but never accumulates unused capacity.
@@ -493,5 +515,5 @@
       }
     };
   }
-  return {DEFAULTS,normalizeJan,empty,encode,migrate,canonical,product,fingerprint,pure,dayKey,recordDay,currentDay,activeSession,sessionSummary,sessionPace,estimate,saveProduct,archiveProduct,canConsolidateProducts,duplicateProductCandidates,consolidateProducts,recentProducts,addFromProduct,editSession,editDrink,setDrinkPrices,addPast,validDay,add,aggregate,weekStart,trend,setDailyTotal,remove,removeSession,clearPrices,finish,decode,merge,serialize,csv,repository};
+  return {DEFAULTS,normalizeJan,empty,encode,migrate,canonical,product,fingerprint,pure,dayKey,recordDay,currentDay,activeSession,sessionSummary,sessionPace,sessionReview,estimate,saveProduct,archiveProduct,canConsolidateProducts,duplicateProductCandidates,consolidateProducts,recentProducts,addFromProduct,editSession,editDrink,setDrinkPrices,addPast,validDay,add,aggregate,weekStart,trend,setDailyTotal,remove,removeSession,clearPrices,finish,decode,merge,serialize,csv,repository};
 });

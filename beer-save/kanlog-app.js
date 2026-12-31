@@ -670,17 +670,38 @@
     selectedId=keepId;renderHome();close('duplicateDialog');duplicatePair=null;
   },'duplicateError');};
   $('startBtn').onclick=()=>guard(()=>quick(true));$('addBtn').onclick=()=>guard(()=>quick(false));
-  $('finishBtn').onclick=()=>guard(()=>{const s=B.activeSession(state);if(!s)return;commit(B.finish(state,now(),s.id),'飲酒の終了を記録しました。','飲酒を終了しました');});
+  $('finishBtn').onclick=()=>guard(()=>finishSession(false));
   $('dismissFeedback').onclick=()=>{noticeDismissed=true;renderFeedback();};
   $('undoBtn').onclick=()=>guard(()=>{if(!undo)return;if(B.serialize(state)!==undo.after)throw Error('記録が変わったため取り消せません。履歴から修正してください');const before=undo.before;busyUntil=0;commit(before,'直前の操作を取り消しました。');});
   $('reviewActive').onclick=()=>guard(()=>openSession(B.activeSession(state)?.id));
   const lastCan=s=>state.drinks.filter(d=>d.sessionId===s.id).reduce((a,d)=>!a||d.startedAt>a.startedAt?d:a,null);
-  function finishAtLast(){
-    const s=B.activeSession(state);if(!s){note('飲酒中の記録はありません。');return;}
-    const last=lastCan(s);
-    commit(B.finish(state,last?last.startedAt:s.startedAt,s.id),'最後の1本の時刻で飲酒の終了を記録しました。','飲酒を終了しました');
+  function showReview({current,spending,previous,changes}){
+    $('reviewCount').textContent=current.count+'本';
+    $('reviewGrams').textContent=decimal(current.grams)+'g';
+    $('reviewSpending').textContent=spending.unknown===current.count?'未入力':money(spending.value);
+    $('reviewMissing').textContent=spending.unknown&&spending.unknown<current.count?
+      '入力済みの合計（'+spending.unknown+'本は価格未入力）':'';
+    $('reviewPrevious').hidden=!previous;
+    $('reviewFirst').hidden=!!previous;
+    if(previous){
+      const difference=Number((current.grams-previous.grams).toFixed(1));
+      const count=current.count===previous.count?'同じ'+current.count+'本で、':'';
+      const amount=difference===0?'同じ量':decimal(Math.abs(difference))+'g'+(difference<0?'少なめ':'多め');
+      $('reviewDifference').textContent=count+'純アルコールは'+(count?'':'前回より')+amount;
+      $('reviewBaseline').textContent=stamp(previous.session.startedAt,true)+'の記録　'+previous.count+'本・'+decimal(previous.grams)+'g';
+      $('reviewChanges').innerHTML=changes.map(p=>`<li><span>${p.volumeMl}mL・${p.alcoholPercent}%</span><b>${p.count>0?'＋':'−'}${Math.abs(p.count)}本</b></li>`).join('');
+      $('reviewChanges').hidden=!changes.length;
+    }
+    open('reviewDialog');
   }
-  $('finishAtLast').onclick=()=>guard(finishAtLast);
+  function finishSession(atLast){
+    const s=B.activeSession(state);
+    if(!s){note('飲酒中の記録はありません。');return;}
+    const when=atLast?lastCan(s).startedAt:now();
+    commit(B.finish(state,when,s.id),atLast?'最後の1本の時刻で飲酒の終了を記録しました。':'飲酒の終了を記録しました。','飲酒を終了しました');
+    showReview(B.sessionReview(state,s.id));
+  }
+  $('finishAtLast').onclick=()=>guard(()=>finishSession(true));
   $('compareBtn').onclick=$('allProducts').onclick=()=>guard(()=>{ensureWrite();$('canSearch').value='';renderPicker();open('productPicker');});
   for(const id of ['manualProduct','pickerManual','newProduct'])$(id).onclick=()=>guard(()=>openProduct());
   $('lookupJan').onclick=()=>guard(lookupJan,'productError');
@@ -807,7 +828,7 @@
     if(!state||(action!=='add'&&action!=='finish'))return false;
     switchView('home');
     guard(()=>{
-      if(action==='finish'){finishAtLast();return;}
+      if(action==='finish'){finishSession(true);return;}
       const active=B.activeSession(state);
       if(!active)return;
       const next=repeatProduct(active);

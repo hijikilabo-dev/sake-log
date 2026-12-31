@@ -184,3 +184,19 @@ body,.tabs{background:var(--shelf)}
 .tabs button[aria-selected=true]{background:transparent;font-weight:800}
 .tabs #beerLiveButton{background:var(--lead);border:1px solid var(--line);color:var(--green);border-radius:18px;min-height:56px}
 @media(max-width:370px){#todayMetrics,#selectedFacts{font-size:13px}.shelfRow [data-pick]{gap:8px;font-size:14px}.canActions button{font-size:15px}.canLead{grid-template-columns:minmax(0,1fr) 30%}}
+
+/* 飲酒終了時の振り返り */
+#reviewDialog{padding:22px}
+#reviewDialog h2{font-size:21px}
+.reviewTotals{display:grid;gap:8px;margin:0;font-variant-numeric:tabular-nums}
+.reviewTotals div,#reviewChanges li{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.reviewTotals dd{margin:0;font-size:21px;font-weight:750;overflow-wrap:anywhere;text-align:right}
+#reviewGrams{color:var(--green)}
+#reviewMissing,#reviewBaseline{font-size:14px;color:var(--muted);margin:4px 0 0}
+#reviewMissing:empty{display:none}
+#reviewPrevious,#reviewFirst{border-top:1px solid var(--line);margin:16px 0 0;padding-top:16px}
+#reviewPrevious h3{color:var(--green);font-size:16px}
+#reviewDifference{font-weight:700;margin-bottom:4px}
+#reviewChanges{list-style:none;margin:12px 0 0;padding:0}
+#reviewChanges li{padding:5px 0;overflow-wrap:anywhere}
+#reviewChanges b{white-space:nowrap}
