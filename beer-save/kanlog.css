@@ -140,6 +140,21 @@ body,.tabs{background:var(--shelf)}
 .canActions .finishAction{flex:.7;border-color:var(--green);color:var(--green)}
 .canActions .confirming{background:var(--soft);color:var(--ink)}
 #actionHint{color:var(--ink)}
+#homeView #compareBtn{display:block;margin:4px auto -8px;font-size:16px}
+#compareTotal{font-weight:700;color:var(--green);margin:0 0 4px;font-variant-numeric:tabular-nums}
+#productPicker:has(#compareTotal:not([hidden])){padding:18px}
+#productPicker .compareAmounts{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-variant-numeric:tabular-nums}
+#productPicker .compareAmounts span{flex:0 1 auto;font-size:13px;font-weight:500;color:var(--ink)}
+#productPicker .compareAmounts b{display:block;font-size:17px;line-height:1.4;color:var(--green)}
+#productPicker:has(#compareTotal:not([hidden])) .dialogHeader{margin-bottom:8px}
+#productPicker:has(#compareTotal:not([hidden])) .hint{margin-bottom:8px}
+@media(max-width:370px){
+  #productPicker:has(#compareTotal:not([hidden])){padding:14px}
+  #productPicker .compareAmounts{column-gap:10px;margin-top:4px}
+  #productPicker .shelfRow [data-pick]:has(.compareAmounts){padding-block:8px}
+}
+#productPicker .shelfRow [data-pick]:has(.compareAmounts){gap:6px}
+#productPicker .shelfRow [data-pick]:has(.compareAmounts) .tinyCan{margin-inline:3px}
 .canTotals{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;margin-top:10px;min-height:44px}
 .canTotals h2{margin:0;font-size:16px}
 #canCount{font-size:20px;color:var(--green);margin-left:6px}

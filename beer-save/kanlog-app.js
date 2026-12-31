@@ -231,24 +231,31 @@
     for(const ch of id)hash=(hash*31+ch.charCodeAt(0))>>>0;
     return '<i aria-hidden="true" class="tinyCan tone'+(hash%6)+'"></i>';
   }
-  function productRow(p){
+  function productRow(p,grams=null){
     const selected=selectedId===p.id,fixed=pinned.includes(p.id);
+    const extra=grams===null?null:B.pure(p);
+    const amounts=extra===null?'':`<span class="compareAmounts">
+      <span>この1本 <b>＋${decimal(extra)}g</b></span>
+      <span>追加後の合計 <b>${decimal(grams+extra)}g</b></span></span>`;
     return `<div class="shelfRow">
       <button type="button" data-pick="${esc(p.id)}" aria-pressed="${selected}">
-      ${tin(p.id)}<span>${esc(p.productName)}<small>${p.volumeMl} mL　·　${p.alcoholPercent}%</small></span>
+      ${tin(p.id)}<span>${esc(p.productName)}<small>${p.volumeMl} mL　·　${p.alcoholPercent}%</small>${amounts}</span>
       ${selected?'✓':''}</button>
       <button type="button" class="pin" data-pin="${esc(p.id)}" aria-pressed="${fixed}"
         aria-label="${esc(p.productName)}を固定">${fixed?'★':'☆'}</button></div>`;
   }
-  function renderShelf(){
+  function orderedProducts(){
     const products=availableProducts(),byId=new Map(products.map(p=>[p.id,p]));
     const fixed=pinned.filter(id=>byId.has(id));
     const recent=B.recentProducts(state,products.length).map(p=>p.id);
     const ids=new Set([...fixed,selectedId,...recent,...byId.keys()]);
-    ids.delete(null);
-    const limit=Math.max(3,new Set([...fixed,selectedId]).size);
-    const shown=[...ids].filter(id=>byId.has(id)).slice(0,shelfOpen?ids.size:limit);
-    const markup=shown.map(id=>productRow(byId.get(id))).join('');
+    return [...ids].filter(id=>byId.has(id)).map(id=>byId.get(id));
+  }
+  function renderShelf(){
+    const products=orderedProducts();
+    const limit=Math.max(3,products.filter(p=>p.id===selectedId||pinned.includes(p.id)).length);
+    const shown=shelfOpen?products:products.slice(0,limit);
+    const markup=shown.map(p=>productRow(p)).join('');
     if($('recentProducts').innerHTML!==markup)$('recentProducts').innerHTML=markup;
     $('allProducts').textContent='すべて（'+products.length+'） 〉';
     $('moreCans').hidden=products.length<=limit;
@@ -258,8 +265,13 @@
   $('moreCans').onclick=()=>{shelfOpen=!shelfOpen;renderShelf();};
   function renderPicker(){
     const query=$('canSearch').value.trim().normalize('NFKC').toLowerCase();
-    const products=availableProducts().filter(p=>productLabel(p).normalize('NFKC').toLowerCase().includes(query));
-    $('pickerProducts').innerHTML=products.map(productRow).join('')||
+    const active=B.activeSession(state);
+    const grams=active?B.sessionSummary(state,active.id).grams:null;
+    $('pickerTitle').textContent=active?'次の1本を比較':'お酒を選ぶ';
+    $('compareTotal').hidden=!active;
+    $('compareTotal').textContent=active?'今回の純アルコール　'+decimal(grams)+'g':'';
+    const products=(active?orderedProducts():availableProducts()).filter(p=>productLabel(p).normalize('NFKC').toLowerCase().includes(query));
+    $('pickerProducts').innerHTML=products.map(p=>productRow(p,grams)).join('')||
       '<p class="hint">該当する銘柄がありません。バーコードか手動で登録できます。</p>';
   }
   $('canSearch').oninput=renderPicker;
@@ -317,14 +329,18 @@
     $('chooseProduct').setAttribute('aria-label',none?'バーコードで登録':'銘柄を選ぶ');
     $('selectedFacts').textContent=chosen ? chosen.volumeMl+' mL  ／  '+chosen.alcoholPercent+'%'+
       (chosen.referencePriceYen===null?'':'  ／  '+money(chosen.referencePriceYen)) : '読み取りか手動で登録できます';
-    $('productAlcohol').textContent=chosen?'純アルコール　'+decimal(B.pure(chosen))+' g':'';
+
     const last=active?state.drinks.filter(d=>d.sessionId===active.id).at(-1):null;
     const summary=active?B.sessionSummary(state,active.id):null;
+    const extra=chosen?B.pure(chosen):null;
+    $('productAlcohol').textContent=chosen?'純アルコール　'+(summary?'＋':'')+decimal(extra)+'g'+
+      (summary?' → 追加後 '+decimal(summary.grams+extra)+'g':''):'';
     $('sessionBadge').textContent=active?'記録中　'+summary.count+'本'+
       (last?'　·　直近 '+stamp(last.startedAt):''):'今日の、ひと缶。';
     $('startBtn').hidden=!!active;
     $('startBtn').textContent=none?'バーコードで登録':a.count?'＋ 1本記録':'＋ 1本目を記録';
     $('addBtn').hidden=!active;
+    $('compareBtn').hidden=!active||none;
     $('finishBtn').hidden=!active;
     const confirming=!!active&&Date.now()<confirmAddUntil;
     $('addBtn').textContent=confirming?'もう1本追加する':!chosen?'銘柄を選ぶ':'＋ 1本追加';
@@ -664,7 +680,7 @@
     commit(B.finish(state,last?last.startedAt:s.startedAt,s.id),'最後の1本の時刻で飲酒の終了を記録しました。','飲酒を終了しました');
   }
   $('finishAtLast').onclick=()=>guard(finishAtLast);
-  $('allProducts').onclick=()=>guard(()=>{ensureWrite();$('canSearch').value='';renderPicker();open('productPicker');});
+  $('compareBtn').onclick=$('allProducts').onclick=()=>guard(()=>{ensureWrite();$('canSearch').value='';renderPicker();open('productPicker');});
   for(const id of ['manualProduct','pickerManual','newProduct'])$(id).onclick=()=>guard(()=>openProduct());
   $('lookupJan').onclick=()=>guard(lookupJan,'productError');
   $('productForm').onsubmit=event=>{event.preventDefault();const record=event.submitter?.id==='saveAndRecord';guard(()=>{

@@ -1,16 +1,16 @@
 # HANDOFF — 缶ログ・酒ログ
-更新：2026-12-31 JST（ロック画面に純アルコール合計と追加量を表示）
+更新：2026-12-31 JST（次の1本を比較）
 引渡し元：Codex／次の担当：未指定
-編集状態：開始時は変更なし。今回のiOS・beer-save・本記録を同じコミットに含める。Web公開版は 2026-12-30-cans。
+編集状態：開始時は変更なし。今回のbeer-saveと本記録を同じコミットに含める。Web公開版は 2026-12-30-cans。
 作業ルート：.（ローカル保存先は導入一覧を参照）
 Gitブランチ：claude/canned-alcohol-app-review-jo7w7y
-作業開始時のHEAD：2fd946172da9d65cf62ece7097001b80d576fa48。公開中の gh-pages は f52037865c18691ea70f86ea97916002ddce02cc
+作業開始時のHEAD：b9a41caafe71dd5e43639af83d4e9b539c9d4f07。公開中の gh-pages は f52037865c18691ea70f86ea97916002ddce02cc
 
 ## 現在の作業
-- 2026-12-31-grams：beer-save/kanlog-app.js の syncSession から今回の純アルコール合計と最後の銘柄の追加量を渡す。ios/KanLog/DrinkingActivity.swift・DrinkingAttributes.swift・ios/KanLogWidget/KanLogWidgetBundle.swift を更新。版番号は index.html・log.html・sw.js・kanlog-maintenance.js・kanlog-release.json で統一。
-- テストで14g→50g（次は＋36g）→86g、短時間の重複防止、削除済み銘柄の再選択、終了を確認。シミュレーターの別画面で幅310・360ptを確認。iPhone 16 Proへの上書きとアプリ・ウィジェット起動済み。本人が実機のロック画面で合計と追加量の表示を確認。実機での追加操作は未確認。
-- iOS：CanSymbolに起こしたプルタブと泡を追加。黒地に金色で実寸プレビューを確認。iPhone 16 Proへの上書きインストールとアプリ・ウィジェット起動を確認。本人が実機で新しい缶の表示を確認。
-- iOS：ios/KanLogWidget/KanLogWidgetBundle.swift の小さい表示を金色の缶に変更。iPhone Air（iOS 27.2）向けビルド成功。テスト用の2本でウィジェットの描画ログと別画面の実寸プレビューを確認。iPhone 16 Pro向けのビルド・署名検証・上書きインストール・起動に成功。再起動後の表示は本人が確認。
+- 2026-12-31-compare：飲酒中の「次の1本を比較」でピン留め優先の銘柄一覧に各缶の純アルコール量と追加後の合計を表示。beer-save の kanlog-app.js・kanlog.css・index.html・log.html・sw.js・kanlog-maintenance.js・kanlog-release.json を更新。
+- Chromeで深緑393px・生成り320pxの検索、選択のみで記録が増えないこと、1本追加で14g→50g、終了後の非表示を確認。iPhone 16 Proの上書きと起動済み。本人が実機で比較画面の表示を確認。実機の追加操作は未確認。
+- 2026-12-31-grams：beer-save/kanlog-app.js の syncSession から今回の純アルコール合計と最後の銘柄の追加量を渡す。ios/KanLog/DrinkingActivity.swift・DrinkingAttributes.swift・ios/KanLogWidget/KanLogWidgetBundle.swift を更新。テストで14g→50g（次は＋36g）→86g、短時間の重複防止、削除済み銘柄の再選択、終了を確認。シミュレーターの別画面で幅310・360ptを確認。iPhone 16 Proへの上書きとアプリ・ウィジェット起動済み。本人が実機のロック画面で合計と追加量の表示を確認。実機での追加操作は未確認。
+- iOS：CanSymbolに起こしたプルタブと泡を追加。黒地に金色で実寸プレビューを確認。iPhone 16 Proへの上書きインストールとアプリ・ウィジェット起動を確認。本人が実機で新しい缶の表示を確認。前版の金色の缶もiPhone Air（iOS 27.2）向けビルド成功。テスト用の2本でウィジェットの描画ログと別画面の実寸プレビューを確認。iPhone 16 Pro向けのビルド・署名検証・上書きインストール・起動に成功。再起動後の表示は本人が確認。
 - ロック画面表示（iOS）：飲酒中に本数・経過時間と「もう1本」「終わった」を表示（ライブアクティビティ、`ios/KanLogWidget`、`DrinkingActivity.swift`、`kanlog-app.js` の `syncSession`）。銘柄名は出さない。シミュレーター（iPhone Air）で表示・2本への更新・終了で消えることを確認。実機は本人が動作確認済み。
 - 2026-12-30-cans：ホームに当日の本数分の小さな缶を表示。銘柄のピン留め・検索、中央のバーコードボタン、外観切り替えを配置。
 - 2026-12-28-own：各社の利用規約を確認し、ユーザー判断で `beer-catalog.json`・`kanlog-catalog.js`・`update-catalog.yml` を削除。バーコードは登録済みの銘柄を呼び出す。端末の旧辞書の控えは起動時に削除。内蔵ブラウザで登録→照合を確認（Service Worker の登録はこのブラウザで失敗したため、オフライン動作は未確認）。
