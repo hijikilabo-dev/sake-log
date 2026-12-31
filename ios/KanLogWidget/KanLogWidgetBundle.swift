@@ -97,6 +97,31 @@ private struct Buttons: View {
     }
 }
 
+private struct PaceView: View {
+    let state: DrinkingAttributes.ContentState
+
+    var body: some View {
+        if let elapsed = state.elapsedMinutes, let typical = state.typicalMinutes {
+            let difference = typical - elapsed
+            HStack(spacing: 6) {
+                Text("\(state.count)本目まで\(elapsed)分")
+                Text("普段は\(typical)分")
+                Spacer(minLength: 0)
+                Text(difference == 0 ? "同じペース" : "\(abs(difference))分" + (difference > 0 ? "早い" : "遅い"))
+                    .fontWeight(.semibold)
+                    .foregroundStyle(gold)
+            }
+            .monospacedDigit()
+        } else if let lastAt = state.lastAt {
+            HStack(spacing: 6) {
+                Text("最後の1本から")
+                Elapsed(since: lastAt)
+                Spacer()
+            }
+        }
+    }
+}
+
 private struct LockScreenView: View {
     let state: DrinkingAttributes.ContentState
 
@@ -122,6 +147,10 @@ private struct LockScreenView: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.8)
+            PaceView(state: state)
+                .font(.subheadline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Buttons(nextGrams: state.nextGrams)
         }
         .padding(14)

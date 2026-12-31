@@ -330,8 +330,8 @@
     $('selectedFacts').textContent=chosen ? chosen.volumeMl+' mL  ／  '+chosen.alcoholPercent+'%'+
       (chosen.referencePriceYen===null?'':'  ／  '+money(chosen.referencePriceYen)) : '読み取りか手動で登録できます';
 
-    const last=active?state.drinks.filter(d=>d.sessionId===active.id).at(-1):null;
     const summary=active?B.sessionSummary(state,active.id):null;
+    const last=summary?.drinks.at(-1);
     const extra=chosen?B.pure(chosen):null;
     $('productAlcohol').textContent=chosen?'純アルコール　'+(summary?'＋':'')+decimal(extra)+'g'+
       (summary?' → 追加後 '+decimal(summary.grams+extra)+'g':''):'';
@@ -392,7 +392,8 @@
     const next=summary&&repeatProduct(summary.session);
     const payload=summary?{
       start:Date.parse(summary.session.startedAt),count:summary.count,
-      grams:summary.grams,nextGrams:next?B.pure(next):null
+      grams:summary.grams,nextGrams:next?B.pure(next):null,
+      ...B.sessionPace(state,summary)
     }:{start:null};
     const value=JSON.stringify(payload);
     if(value===sessionSent)return;

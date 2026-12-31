@@ -234,6 +234,35 @@
   function recordDay(drink){return dayKey(drink.startedAt,drink.dayStartHour??0);}
   function currentDay(state,when=new Date().toISOString()){return dayKey(when,state.settings.dayStartHour??0);}
   function activeSession(state){return state.sessions.find(s=>!s.finishedAt)||null;}
+  // Compare the time to the same can number, not the time since the last tap.
+  function sessionPace(state,summary){
+    const {session,drinks,count}=summary;
+    const lastAt=Date.parse(drinks[count-1].startedAt);
+    const pace={lastAt,elapsedMinutes:Math.round((lastAt-Date.parse(session.startedAt))/60000),typicalMinutes:null};
+    if(count<2)return pace;
+    const prior=state.sessions.filter(s=>s.finishedAt&&s.finishedAt<=session.startedAt)
+      .sort((a,b)=>b.startedAt.localeCompare(a.startedAt));
+    if(prior.length<3)return pace;
+    const times=new Map();
+    for(const d of state.drinks){
+      if(!d.sessionId)continue;
+      if(!times.has(d.sessionId))times.set(d.sessionId,[]);
+      times.get(d.sessionId).push(Date.parse(d.startedAt));
+    }
+    const samples=[];
+    for(const s of prior){
+      const cans=times.get(s.id);
+      if(!cans||cans.length<count)continue;
+      cans.sort((a,b)=>a-b);
+      samples.push((cans[count-1]-Date.parse(s.startedAt))/60000);
+      if(samples.length===10)break;
+    }
+    if(samples.length<3)return pace;
+    samples.sort((a,b)=>a-b);
+    const middle=(samples.length-1)/2;
+    pace.typicalMinutes=Math.round((samples[Math.floor(middle)]+samples[Math.ceil(middle)])/2);
+    return pace;
+  }
   function sessionSummary(state,sid){
     const session=state.sessions.find(s=>s.id===sid);if(!session)fail('セッションが見つかりません');
     const drinks=state.drinks.filter(d=>d.sessionId===sid).sort((a,b)=>a.startedAt.localeCompare(b.startedAt));
@@ -464,5 +493,5 @@
       }
     };
   }
-  return {DEFAULTS,normalizeJan,empty,encode,migrate,canonical,product,fingerprint,pure,dayKey,recordDay,currentDay,activeSession,sessionSummary,estimate,saveProduct,archiveProduct,canConsolidateProducts,duplicateProductCandidates,consolidateProducts,recentProducts,addFromProduct,editSession,editDrink,setDrinkPrices,addPast,validDay,add,aggregate,weekStart,trend,setDailyTotal,remove,removeSession,clearPrices,finish,decode,merge,serialize,csv,repository};
+  return {DEFAULTS,normalizeJan,empty,encode,migrate,canonical,product,fingerprint,pure,dayKey,recordDay,currentDay,activeSession,sessionSummary,sessionPace,estimate,saveProduct,archiveProduct,canConsolidateProducts,duplicateProductCandidates,consolidateProducts,recentProducts,addFromProduct,editSession,editDrink,setDrinkPrices,addPast,validDay,add,aggregate,weekStart,trend,setDailyTotal,remove,removeSession,clearPrices,finish,decode,merge,serialize,csv,repository};
 });

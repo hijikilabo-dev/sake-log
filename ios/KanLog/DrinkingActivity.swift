@@ -3,7 +3,7 @@ import Foundation
 import WebKit
 
 /// Shows "drinking now" on the lock screen and Dynamic Island while a session is open.
-/// The page reports the session (kanlog-app.js): { start: milliseconds, count, grams, nextGrams } or { start: null }.
+/// The page sends the current totals and pace (kanlog-app.js), or { start: null } when finished.
 @MainActor
 enum DrinkingActivity {
     static let messageName = "kanlogSession"
@@ -17,7 +17,10 @@ enum DrinkingActivity {
                 startedAt: Date(timeIntervalSince1970: start / 1000),
                 count: count,
                 grams: message["grams"] as? Double,
-                nextGrams: message["nextGrams"] as? Double
+                nextGrams: message["nextGrams"] as? Double,
+                lastAt: (message["lastAt"] as? Double).map { Date(timeIntervalSince1970: $0 / 1000) },
+                elapsedMinutes: message["elapsedMinutes"] as? Int,
+                typicalMinutes: message["typicalMinutes"] as? Int
             )
         }
         // One at a time, so a quick "start then finish" cannot run out of order.

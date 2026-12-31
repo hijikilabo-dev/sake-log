@@ -10,5 +10,8 @@ struct DrinkingAttributes: ActivityAttributes {
         // Optional so an activity created before the app update can still be decoded.
         var grams: Double?
         var nextGrams: Double?
+        var lastAt: Date?
+        var elapsedMinutes: Int?
+        var typicalMinutes: Int?
     }
 }
