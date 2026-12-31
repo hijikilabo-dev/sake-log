@@ -20,6 +20,9 @@ private struct ActionLink: View {
         Link(destination: URL(string: "kanlog://\(action)")!) {
             Text(title)
                 .font(.headline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 6)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(filled ? forest : .white)
                 .background(filled ? gold : Color.white.opacity(0.16), in: Capsule())
@@ -73,36 +76,65 @@ private struct Elapsed: View {
     }
 }
 
+private func gramsLabel(_ amount: Double) -> String {
+    if amount > 0 && amount < 0.05 { return "0.1g未満" }
+    return amount.formatted(.number.precision(.fractionLength(0...1))) + "g"
+}
+
 private struct Buttons: View {
+    let nextGrams: Double?
+
+    private var addTitle: String {
+        guard let nextGrams else { return "銘柄を選ぶ" }
+        return "もう1本 +" + gramsLabel(nextGrams)
+    }
+
     var body: some View {
         HStack(spacing: 10) {
-            ActionLink(title: "もう1本", action: "add", filled: true)
+            ActionLink(title: addTitle, action: "add", filled: true)
             ActionLink(title: "終わった", action: "finish")
         }
+    }
+}
+
+private struct LockScreenView: View {
+    let state: DrinkingAttributes.ContentState
+
+    var body: some View {
+        VStack(spacing: 10) {
+            HStack {
+                Text("缶ログ。　飲酒中").font(.headline).foregroundStyle(gold)
+                Spacer()
+                HStack(spacing: 4) {
+                    Text("経過")
+                    Elapsed(since: state.startedAt)
+                }
+                .font(.subheadline)
+                .lineLimit(1)
+            }
+            HStack(alignment: .firstTextBaseline) {
+                Text("\(state.count)本").font(.title2.bold())
+                Spacer()
+                if let grams = state.grams {
+                    Text("純アルコール").font(.subheadline)
+                    Text(gramsLabel(grams)).font(.title2.bold()).monospacedDigit()
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            Buttons(nextGrams: state.nextGrams)
+        }
+        .padding(14)
+        .foregroundStyle(.white)
     }
 }
 
 struct DrinkingLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: DrinkingAttributes.self) { context in
-            VStack(spacing: 10) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("缶ログ。　飲酒中").font(.headline).foregroundStyle(gold)
-                    Spacer()
-                    Text("\(context.state.count)本").font(.title2.bold())
-                }
-                HStack {
-                    Text("最初の1本から")
-                    Elapsed(since: context.state.startedAt)
-                    Spacer()
-                }
-                .font(.subheadline)
-                Buttons()
-            }
-            .padding(14)
-            .foregroundStyle(.white)
-            .activityBackgroundTint(forest)
-            .activitySystemActionForegroundColor(.white)
+            LockScreenView(state: context.state)
+                .activityBackgroundTint(forest)
+                .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -111,7 +143,7 @@ struct DrinkingLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.trailing) {
                     Text("\(context.state.count)本").font(.headline)
                 }
-                DynamicIslandExpandedRegion(.bottom) { Buttons() }
+                DynamicIslandExpandedRegion(.bottom) { Buttons(nextGrams: context.state.nextGrams) }
             } compactLeading: {
                 CanSymbol()
             } compactTrailing: {

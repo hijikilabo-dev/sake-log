@@ -3,7 +3,7 @@ import Foundation
 import WebKit
 
 /// Shows "drinking now" on the lock screen and Dynamic Island while a session is open.
-/// The page reports the session (kanlog-app.js): { start: milliseconds, count } or { start: null }.
+/// The page reports the session (kanlog-app.js): { start: milliseconds, count, grams, nextGrams } or { start: null }.
 @MainActor
 enum DrinkingActivity {
     static let messageName = "kanlogSession"
@@ -13,7 +13,12 @@ enum DrinkingActivity {
         guard #available(iOS 16.2, *), let message = body as? [String: Any] else { return }
         var state: DrinkingAttributes.ContentState?
         if let start = message["start"] as? Double, let count = message["count"] as? Int {
-            state = .init(startedAt: Date(timeIntervalSince1970: start / 1000), count: count)
+            state = .init(
+                startedAt: Date(timeIntervalSince1970: start / 1000),
+                count: count,
+                grams: message["grams"] as? Double,
+                nextGrams: message["nextGrams"] as? Double
+            )
         }
         // One at a time, so a quick "start then finish" cannot run out of order.
         let previous = last

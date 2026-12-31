@@ -7,5 +7,8 @@ struct DrinkingAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         var startedAt: Date
         var count: Int
+        // Optional so an activity created before the app update can still be decoded.
+        var grams: Double?
+        var nextGrams: Double?
     }
 }

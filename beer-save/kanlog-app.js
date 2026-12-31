@@ -304,8 +304,8 @@
     if(!confirm(stamp(s.startedAt,true)+'からの飲酒（'+B.sessionSummary(state,sid).count+'本）をまるごと削除しますか？'))return false;
     commit(B.removeSession(state,sid),'この飲酒の記録を削除しました。','飲酒の記録を削除しました');return true;
   }
-  function sessionHTML(s){
-    const summary=B.sessionSummary(state,s.id),estimate=summary.estimate;
+  function sessionHTML(s,summary=B.sessionSummary(state,s.id)){
+    const estimate=summary.estimate;
     const elapsed=Math.max(0,Math.floor(((s.finishedAt?Date.parse(s.finishedAt):Date.now())-Date.parse(s.startedAt))/60000));
     return `<div class="timing"><div><small>飲酒開始</small><strong>${esc(stamp(s.startedAt,true))}</strong></div><div><small>${s.finishedAt?'飲酒時間':'経過時間'}</small><strong>${duration(elapsed)}</strong></div></div><p class="eyebrow">${s.finishedAt?'今回の飲酒':'飲酒中'} · ${summary.count}本 / ${decimal(summary.grams)}g</p><small>推定分解終了の目安</small><p class="estimateTime">${esc(stamp(estimate.finishedAt,true))}</p><p class="hint">全量を分解する参考時間 約${duration(estimate.totalMinutes)}。飲み始めの時刻と缶の間隔を考慮した推定です。</p><p class="hint">個人差が大きく、アルコールの消失や運転できる時刻を保証しません。同じセッションの詳細登録分のみが対象です。</p>`;
   }
@@ -319,7 +319,8 @@
       (chosen.referencePriceYen===null?'':'  ／  '+money(chosen.referencePriceYen)) : '読み取りか手動で登録できます';
     $('productAlcohol').textContent=chosen?'純アルコール　'+decimal(B.pure(chosen))+' g':'';
     const last=active?state.drinks.filter(d=>d.sessionId===active.id).at(-1):null;
-    $('sessionBadge').textContent=active?'記録中　'+B.sessionSummary(state,active.id).count+'本'+
+    const summary=active?B.sessionSummary(state,active.id):null;
+    $('sessionBadge').textContent=active?'記録中　'+summary.count+'本'+
       (last?'　·　直近 '+stamp(last.startedAt):''):'今日の、ひと缶。';
     $('startBtn').hidden=!!active;
     $('startBtn').textContent=none?'バーコードで登録':a.count?'＋ 1本記録':'＋ 1本目を記録';
@@ -336,7 +337,7 @@
     renderShelf();
     const latest=active||[...state.sessions].filter(s=>state.drinks.some(d=>d.sessionId===s.id&&B.recordDay(d)===day)).sort((a,b)=>b.startedAt.localeCompare(a.startedAt))[0];
     $('sessionSummary').hidden=!latest;
-    $('sessionSummary').innerHTML=latest?sessionHTML(latest):'';
+    $('sessionSummary').innerHTML=latest?sessionHTML(latest,summary||undefined):'';
     $('todayTimeline').innerHTML=timeline(state.drinks.filter(d=>B.recordDay(d)===day));
     // A forgotten "飲酒終わり" skews the estimate and the next day's log, so ask once no can
     // has been added for a while, not only after the day changes.
@@ -349,7 +350,7 @@
       $('finishAtLast').textContent='最後の1本の時刻（'+stamp(new Date(lastAt).toISOString(),overnight)+'）で終える';
     }
     syncReminder(active?lastAt+IDLE_SESSION_MS:null);
-    syncSession(active?Date.parse(active.startedAt):null,active?B.sessionSummary(state,active.id).count:0);
+    syncSession(summary);
     renderFeedback();
   }
   // The iOS app turns this into a local notification an hour after the last can
@@ -365,11 +366,21 @@
   // The iOS app shows "drinking now" on the lock screen while a session is open
   // (ios/KanLog/DrinkingActivity.swift).
   let sessionSent;
-  function syncSession(start,count){
-    const bridge=window.webkit?.messageHandlers?.kanlogSession,value=start+':'+count;
-    if(!bridge||value===sessionSent)return;
-    sessionSent=value;
-    try{bridge.postMessage({start,count});}catch(_){}
+  function repeatProduct(session){
+    const last=lastCan(session);
+    return last?availableProducts().find(p=>p.id===last.productId):null;
+  }
+  function syncSession(summary){
+    const bridge=window.webkit?.messageHandlers?.kanlogSession;
+    if(!bridge)return;
+    const next=summary&&repeatProduct(summary.session);
+    const payload=summary?{
+      start:Date.parse(summary.session.startedAt),count:summary.count,
+      grams:summary.grams,nextGrams:next?B.pure(next):null
+    }:{start:null};
+    const value=JSON.stringify(payload);
+    if(value===sessionSent)return;
+    try{bridge.postMessage(payload);sessionSent=value;}catch(_){}
   }
   function renderHistory(){
     const missing=state.drinks.filter(d=>d.purchasePriceYen===null).length;
@@ -594,7 +605,7 @@
     ensureWrite();if(!selectedId){$('chooseProduct').click();return;} // picker, or the scanner when nothing is registered
     if(!start){
       const active=B.activeSession(state),t=Date.now();
-      const last=active&&state.drinks.filter(d=>d.sessionId===active.id).reduce((a,d)=>!a||d.startedAt>a.startedAt?d:a,null);
+      const last=active&&lastCan(active);
       if(t<confirmAddFrom)return;
       if(t>confirmAddUntil&&last&&t-Date.parse(last.startedAt)<RAPID_ADD_MS){
         confirmAddFrom=t+CONFIRM_DELAY_MS;confirmAddUntil=t+CONFIRM_WINDOW_MS;renderHome();
@@ -772,17 +783,20 @@
   window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&state){renderHome();if(M&&!applyingUpdate&&Date.now()-lastUpdateCheck>300000)checkUpdates();}});
   setInterval(()=>{if(state&&currentView==='home'&&!document.querySelector('dialog[open]'))renderHome();},30000);
-  // The iOS app calls this for its notification buttons and the home screen
-  // quick action: "add" records one can (of the last one while drinking),
+  // The iOS app calls this for its notification and Live Activity buttons.
+  // "add" repeats the last product in the active session,
   // "finish" ends the session at the last can.
   window.kanlogAction=action=>{
     if(!state||(action!=='add'&&action!=='finish'))return false;
     switchView('home');
     guard(()=>{
       if(action==='finish'){finishAtLast();return;}
-      const active=B.activeSession(state),last=active&&lastCan(active);
-      if(last&&availableProducts().some(p=>p.id===last.productId)){selectedId=last.productId;renderHome();}
-      quick(!active);
+      const active=B.activeSession(state);
+      if(!active)return;
+      const next=repeatProduct(active);
+      if(!next){$('chooseProduct').click();return;}
+      selectedId=next.id;renderHome();
+      quick(false);
     });
     return true;
   };
