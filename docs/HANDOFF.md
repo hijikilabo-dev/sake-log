@@ -1,13 +1,14 @@
 # HANDOFF — 缶ログ・酒ログ
-更新：2026-12-31 JST（Dynamic Islandの小さい表示を缶に変更）
+更新：2026-12-31 JST（Dynamic Islandの缶にプルタブと泡を追加）
 引渡し元：Codex／次の担当：未指定
-編集状態：ウィジェットと本記録を同じコミットに含める。公開（新旧URL）は 2026-12-30-cans のまま（今回は iOS のみの追加で版番号は未変更）。
+編集状態：プルタブと泡の追加と本記録を同じコミットに含める。公開（新旧URL）は 2026-12-30-cans のまま（今回は iOS のみの追加で版番号は未変更）。
 作業ルート：.（ローカル保存先は導入一覧を参照）
 Gitブランチ：claude/canned-alcohol-app-review-jo7w7y
-作業開始時のHEAD：46740dd5b3db89f334f755d68312d3a6adb7fbe4。公開中の gh-pages は f52037865c18691ea70f86ea97916002ddce02cc
+作業開始時のHEAD：78a6549aacae1df8e400d514fbf47970a58dcd7a。公開中の gh-pages は f52037865c18691ea70f86ea97916002ddce02cc
 
 ## 現在の作業
-- iOS：ios/KanLogWidget/KanLogWidgetBundle.swift の小さい表示を金色の缶に変更。iPhone Air（iOS 27.2）向けビルド成功。テスト用の2本でウィジェットの描画ログと別画面の実寸プレビューを確認。iPhone 16 Pro向けのビルド・署名検証・上書きインストール・起動に成功。実機のホーム画面上部の缶と本数は未確認。
+- iOS：CanSymbolに起こしたプルタブと泡を追加。黒地に金色で実寸プレビューを確認。iPhone 16 Proへの上書きインストールとアプリ・ウィジェット起動を確認。実機での新しい図形の表示は未確認。
+- iOS：ios/KanLogWidget/KanLogWidgetBundle.swift の小さい表示を金色の缶に変更。iPhone Air（iOS 27.2）向けビルド成功。テスト用の2本でウィジェットの描画ログと別画面の実寸プレビューを確認。iPhone 16 Pro向けのビルド・署名検証・上書きインストール・起動に成功。再起動後の表示は本人が確認。
 - ロック画面表示（iOS）：飲酒中に本数・経過時間と「もう1本」「終わった」を表示（ライブアクティビティ、`ios/KanLogWidget`、`DrinkingActivity.swift`、`kanlog-app.js` の `syncSession`）。銘柄名は出さない。シミュレーター（iPhone Air）で表示・2本への更新・終了で消えることを確認。実機は本人が動作確認済み。
 - 2026-12-30-cans：ホームに当日の本数分の小さな缶を表示。銘柄のピン留め・検索、中央のバーコードボタン、外観切り替えを配置。
 - 2026-12-28-own：各社の利用規約を確認し、ユーザー判断で `beer-catalog.json`・`kanlog-catalog.js`・`update-catalog.yml` を削除。バーコードは登録済みの銘柄を呼び出す。端末の旧辞書の控えは起動時に削除。内蔵ブラウザで登録→照合を確認（Service Worker の登録はこのブラウザで失敗したため、オフライン動作は未確認）。

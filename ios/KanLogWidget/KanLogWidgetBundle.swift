@@ -27,19 +27,41 @@ private struct ActionLink: View {
     }
 }
 
-private struct CanSymbol: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.addEllipse(in: CGRect(x: 2, y: 1, width: 12, height: 5))
-        path.move(to: CGPoint(x: 2, y: 3.5))
-        path.addLine(to: CGPoint(x: 1, y: 7))
-        path.addLine(to: CGPoint(x: 1, y: 18))
-        path.addQuadCurve(to: CGPoint(x: 15, y: 18), control: CGPoint(x: 8, y: 21))
-        path.addLine(to: CGPoint(x: 15, y: 7))
-        path.addLine(to: CGPoint(x: 14, y: 3.5))
-        path.move(to: CGPoint(x: 7, y: 3.5))
-        path.addLine(to: CGPoint(x: 9, y: 3.5))
-        return path.offsetBy(dx: rect.minX, dy: rect.minY)
+private struct CanSymbol: View {
+    var body: some View {
+        ZStack {
+            Path { path in
+                path.move(to: CGPoint(x: 3, y: 6.5))
+                path.addCurve(to: CGPoint(x: 1, y: 10), control1: CGPoint(x: 2, y: 8), control2: CGPoint(x: 1, y: 8.5))
+                path.addLine(to: CGPoint(x: 1, y: 21))
+                path.addCurve(to: CGPoint(x: 15, y: 21), control1: CGPoint(x: 1, y: 25.5), control2: CGPoint(x: 15, y: 25.5))
+                path.addLine(to: CGPoint(x: 15, y: 10))
+                path.addCurve(to: CGPoint(x: 13, y: 6.5), control1: CGPoint(x: 15, y: 8.5), control2: CGPoint(x: 14, y: 8))
+                path.addEllipse(in: CGRect(x: 2.25, y: 4.6, width: 11.5, height: 3.1))
+            }
+            .stroke(gold, style: StrokeStyle(lineWidth: 1.35, lineJoin: .round))
+
+            // The raised tab has a cutout and a rounded hinge, as on the app icon.
+            Path { path in
+                path.move(to: CGPoint(x: 3.9, y: 3.35))
+                path.addCurve(to: CGPoint(x: 7.7, y: 1.7), control1: CGPoint(x: 2.4, y: 0.55), control2: CGPoint(x: 6.6, y: -0.65))
+                path.addLine(to: CGPoint(x: 9.7, y: 5.9))
+                path.addQuadCurve(to: CGPoint(x: 6.1, y: 6.1), control: CGPoint(x: 7.3, y: 7.4))
+                path.closeSubpath()
+                path.addEllipse(in: CGRect(x: 4.4, y: 1.2, width: 2.6, height: 2.4))
+            }
+            .fill(gold, style: FillStyle(eoFill: true))
+
+            Path { path in
+                path.addEllipse(in: CGRect(x: 9, y: 2.3, width: 2, height: 2))
+                path.addEllipse(in: CGRect(x: 10.3, y: 0.85, width: 3, height: 3.3))
+                path.addEllipse(in: CGRect(x: 12.4, y: 2.3, width: 2, height: 2))
+                path.addEllipse(in: CGRect(x: 13.6, y: 0, width: 1.4, height: 1.4))
+            }
+            .fill(gold)
+        }
+        .frame(width: 16, height: 25)
+        .accessibilityLabel("缶")
     }
 }
 
@@ -92,9 +114,6 @@ struct DrinkingLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.bottom) { Buttons() }
             } compactLeading: {
                 CanSymbol()
-                    .stroke(gold, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
-                    .frame(width: 16, height: 21)
-                    .accessibilityLabel("缶")
             } compactTrailing: {
                 Text("\(context.state.count)本").foregroundStyle(gold)
             } minimal: {
