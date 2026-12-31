@@ -27,6 +27,22 @@ private struct ActionLink: View {
     }
 }
 
+private struct CanSymbol: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.addEllipse(in: CGRect(x: 2, y: 1, width: 12, height: 5))
+        path.move(to: CGPoint(x: 2, y: 3.5))
+        path.addLine(to: CGPoint(x: 1, y: 7))
+        path.addLine(to: CGPoint(x: 1, y: 18))
+        path.addQuadCurve(to: CGPoint(x: 15, y: 18), control: CGPoint(x: 8, y: 21))
+        path.addLine(to: CGPoint(x: 15, y: 7))
+        path.addLine(to: CGPoint(x: 14, y: 3.5))
+        path.move(to: CGPoint(x: 7, y: 3.5))
+        path.addLine(to: CGPoint(x: 9, y: 3.5))
+        return path.offsetBy(dx: rect.minX, dy: rect.minY)
+    }
+}
+
 private struct Elapsed: View {
     let since: Date
 
@@ -75,7 +91,10 @@ struct DrinkingLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) { Buttons() }
             } compactLeading: {
-                Image(systemName: "wineglass").foregroundStyle(gold)
+                CanSymbol()
+                    .stroke(gold, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                    .frame(width: 16, height: 21)
+                    .accessibilityLabel("缶")
             } compactTrailing: {
                 Text("\(context.state.count)本").foregroundStyle(gold)
             } minimal: {
