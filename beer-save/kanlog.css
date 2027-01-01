@@ -22,7 +22,8 @@ dialog{width:min(94vw,520px);max-height:92dvh;overflow:auto;border:0;border-radi
 .feedback .undo button{min-height:44px;flex-shrink:0}
 .homeFeedbackSlot .feedback{background:#244b3e;color:#fffdf5;border:0;margin:0}
 .homeFeedbackSlot #status{color:#fffdf5}
-.homeFeedbackSlot #undoText{display:none}
+/* While the message is showing it already says what happened; once it fades, the label stays so 取り消す is never unexplained. */
+.homeFeedbackSlot #status:not([hidden])+.undo #undoText{display:none}
 .homeFeedbackSlot .undo button{color:#fffdf5;border-color:#92aa9c}
 .homeFeedbackSlot #dismissFeedback{color:#d0dbd2}
 

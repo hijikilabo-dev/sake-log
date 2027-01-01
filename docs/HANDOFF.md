@@ -1,12 +1,14 @@
 # HANDOFF — 缶ログ・酒ログ
-更新：2026-12-31 JST（飲酒終了時の振り返り）
-引渡し元：Codex／次の担当：未指定
+更新：2027-01-01 JST（ホームの取り消し表示）
+引渡し元：Claude Code／次の担当：未指定
 編集状態：開始時は変更なし。今回のbeer-saveと本記録を同じコミットに含める。Web公開版は 2026-12-30-cans。
 作業ルート：.（ローカル保存先は導入一覧を参照）
 Gitブランチ：claude/canned-alcohol-app-review-jo7w7y
-作業開始時のHEAD：b133af0b6004bd64167c615a152544d40210183f。公開中の gh-pages は f52037865c18691ea70f86ea97916002ddce02cc
+作業開始時のHEAD：7da0e799b7ce7357849cc3d4d0b6b9d388c13658。公開中の gh-pages は f52037865c18691ea70f86ea97916002ddce02cc
 
 ## 現在の作業
+- 2027-01-01-undo：ホームの取り消し欄で、説明が消えた後も「1本を削除しました」等を残す（kanlog.css）。欄が画面より上にあるときだけそこへ戻す（kanlog-app.js の `note`）。版番号5ファイルを更新。Chromeで深緑393px・生成り320pxの記録・削除・キーボードでの取り消しを確認。iPhone・シミュレーターは未反映。
+- 2027-01-01 動作確認（2026-12-31-review、コード変更なし）：シミュレーターで比較画面からの追加、1本削除と取り消し、まるごと削除、ロック画面の2ボタン、1時間後の通知の到着、通知の2ボタン（試験用通知。「終わった」はアプリ終了状態から）を確認。Chromeでオフラインの再読み込み・記録・保存と、公開版 2026-12-30-cans からの更新表示を確認。
 - 2026-12-31-review：beer-save/beer-core.js の sessionReview で今回の本数・純アルコール・入力済み金額と前回との差を集計。kanlog-app.js、kanlog.css、index.html、log.html、sw.js、kanlog-maintenance.js、kanlog-release.json を更新。
 - Chromeで終了・ロック画面と同じ finish 操作・終了確認からの振り返り、初回・未入力・0円・取り消しを検証。iPhone 16 Proに上書きし起動済み。本人がiPhone 16 Proで終了時の振り返り画面の表示を確認。
 - 2026-12-31-pace：beer-save/beer-core.js の sessionPace で同じ本数に達した終了済みの直近10回までを比較。3回以上なら中央値と今回の差、履歴不足なら最後の1本からの経過時間を表示。kanlog-app.js、版番号5ファイル、ios/KanLog/DrinkingActivity.swift・DrinkingAttributes.swift・ios/KanLogWidget/KanLogWidgetBundle.swift を更新。計算テストで履歴不足、同じペース、直近10回と本数の違いを確認。シミュレーターの別画面で早い・遅い・経過時間を確認。iPhone 16 Proへの上書きとアプリ・ウィジェット起動済み。本人がiPhoneのロック画面で飲酒ペースの表示を確認。
@@ -27,7 +29,7 @@ Gitブランチ：claude/canned-alcohol-app-review-jo7w7y
 - iOS のアップロード済みビルドは1（審査は未申請。申請はユーザーの指示があるまでしない）。
 ## 次の具体的作業
 0. 次の Web 公開時は版番号を上げる（ロック画面表示の `kanlog-app.js` 変更は未公開）。
-1. 実機の削除ボタン、通知のボタン2つ、カメラの読み取り、Webのオフライン動作は今回未確認。次回の動作確認対象。
+1. iPhone実機で、カメラの読み取り、削除、通知とロック画面のボタンを確認する。iPhoneのSafariでのオフライン動作も未確認。
 2. App Store 用の次回提出時はビルド番号を上げて再アーカイブする。
 3. 公開元は hijikilabo-dev/sake-log。旧URL は hijikilabo.github.io 側の sync-sake-log（定期・手動）で同期。
 ## 変更ファイル（5a0bff1 との差）

@@ -64,7 +64,10 @@
   function note(message,error=false){
     clearTimeout(noticeTimer);noticeDismissed=false;
     $('status').hidden=false;$('status').textContent=message;$('status').classList.toggle('error',error);renderFeedback();
-    if(error||currentView!=='home')$('feedback').scrollIntoView({block:'nearest',behavior:'instant'});
+    // At home the notice has room beside the buttons, so the page stays still, unless
+    // that place is scrolled out of view (deleting from 今日のログ further down).
+    const above=$('feedback').getBoundingClientRect().top<0;
+    if(error||currentView!=='home'||above)$('feedback').scrollIntoView({block:'nearest',behavior:'instant'});
     if(!error)noticeTimer=setTimeout(()=>{$('status').hidden=true;renderFeedback();},4500);
   }
   function guard(fn,errorId=null){
